@@ -88,6 +88,16 @@ body.hud-off .hudSpectrum{display:none}
 /* Application activity timeline */
 .activityTimeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;min-height:145px;align-items:end;padding:14px 4px 2px}.timelineDay{display:grid;grid-template-rows:100px auto;gap:8px;min-width:0;text-align:center}.timelineBarArea{height:100px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #2a5267;background:repeating-linear-gradient(to top,transparent 0,transparent 24px,#2b526522 25px)}.timelineBar{width:min(26px,65%);min-height:2px;background:linear-gradient(180deg,#f278c2,#d93691 58%,#1bbdd5);border:1px solid #f18acb66;box-shadow:0 0 10px #e83c9a22;position:relative}.timelineBar:before{content:"";position:absolute;left:-3px;right:-3px;top:0;height:2px;background:#a9f7ff;box-shadow:0 0 8px #55e7ed}.timelineDay label{font:8px ui-monospace,monospace;color:#91abc3;white-space:nowrap}.timelineDay label b{display:block;color:#55e7ed;font-size:10px;margin-bottom:2px}.timelineEmpty{grid-column:1/-1;align-self:center;text-align:center;color:#7798ad;font:9px ui-monospace,monospace;padding:24px}
 @media(max-width:520px){.activityTimeline{gap:4px}.timelineDay label{font-size:7px}.timelineBar{width:70%}}
+
+/* HUD instrument settings */
+.hudControlPanel{margin:0 0 22px;padding:17px;border:1px solid #55e7ed3d;background:linear-gradient(135deg,#0a2030ed,#091522e8);clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%);box-shadow:inset 0 0 28px #55e7ed08,0 8px 28px #0003}
+.hudControlHead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:15px}.hudControlHead h2{font-size:16px;margin:4px 0}.hudControlHead small,.hudSwitch small{display:block;color:#789bb0;font-size:10px;margin-top:4px}.hudControlState,.hudControlFoot{font:9px ui-monospace,monospace;letter-spacing:.1em;color:var(--cyan)}
+.hudControlGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.hudSwitch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #55e7ed28;background:#0b1b2a;cursor:pointer}.hudSwitch b{font:10px ui-monospace,monospace;color:#c8e7f2;letter-spacing:.06em}.hudSwitch input{width:16px;height:16px;accent-color:#55e7ed;cursor:pointer;flex:none}.hudControlFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;padding-top:10px;border-top:1px solid #55e7ed20}.hudControlFoot .btn{font-size:9px;padding:6px 9px}
+body.hud-no-scan .hudScan,body.hud-no-frame .hudCorner,body.hud-no-instruments .hudInstrument,body.hud-no-instruments .hudRadar,body.hud-no-instruments .hudRail{display:none!important}
+body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:850px){.hudControlGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.hudControlHead{align-items:flex-start;flex-direction:column}.hudControlGrid{grid-template-columns:1fr}.hudControlFoot{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -109,6 +119,16 @@ body.hud-off .hudSpectrum{display:none}
 <div class="content">
 <section class="page active" id="page-overview">
 <div class="heading"><div><div class="eyebrow">Institution intelligence / 01</div><h1>Command overview</h1><p class="sub">A live view of the records stored in this browser workspace.</p></div><div class="actions"><button class="btn" id="exportTop">↓ Export CSV</button><button class="btn primary" id="addTop">＋ New applicant</button></div></div>
+<div class="hudControlPanel" aria-label="HUD instrument controls">
+ <div class="hudControlHead"><div><span class="eyebrow">SYSTEM CONFIGURATION / HUD-01</span><h2>Instrument controls</h2><small>Adjust the visual overlay on this device.</small></div><span class="hudControlState" id="hudControlState">PROFILE: CUSTOM</span></div>
+ <div class="hudControlGrid">
+  <label class="hudSwitch"><span><b>SCAN LINE</b><small>Animated sweep overlay</small></span><input type="checkbox" id="hudScanSwitch" checked><i></i></label>
+  <label class="hudSwitch"><span><b>FRAME MARKERS</b><small>Corner targeting brackets</small></span><input type="checkbox" id="hudFrameSwitch" checked><i></i></label>
+  <label class="hudSwitch"><span><b>INSTRUMENTS</b><small>Radar and telemetry panels</small></span><input type="checkbox" id="hudInstrumentSwitch" checked><i></i></label>
+  <label class="hudSwitch"><span><b>MOTION EFFECTS</b><small>Animation and pulse effects</small></span><input type="checkbox" id="hudMotionSwitch" checked><i></i></label>
+ </div>
+ <div class="hudControlFoot"><span>SETTINGS SAVED IN THIS BROWSER</span><button class="btn ghost" id="hudReset" type="button">RESET DEFAULTS</button></div>
+</div>
 <div class="hudInstrument" aria-label="Decorative radar visualization">
   <div class="hudRadar" aria-hidden="true">
     <svg viewBox="0 0 120 120" role="img">
@@ -342,6 +362,13 @@ renderAll();
 
 function updateHUD(){const now=new Date();const clock=$('hudClock'),date=$('hudDate'),records=$('hudRecords');if(clock)clock.textContent=now.toLocaleTimeString();if(date)date.textContent=now.toLocaleDateString();if(records)records.textContent=String(data.length);}
 const hudToggle=$('hudToggle');if(hudToggle)hudToggle.onclick=()=>{const off=document.body.classList.toggle('hud-off');hudToggle.textContent=off?'HUD: OFF':'HUD: ON'};
+const hudSettingsKey='aipect-hud-settings-v1';
+const hudControls=[['hudScanSwitch','hud-no-scan'],['hudFrameSwitch','hud-no-frame'],['hudInstrumentSwitch','hud-no-instruments'],['hudMotionSwitch','hud-no-motion']];
+function applyHUDSettings(settings,save=true){hudControls.forEach(([id,cls])=>{const input=$(id);if(!input)return;const enabled=settings[id]!==false;input.checked=enabled;document.body.classList.toggle(cls,!enabled)});const state=$('hudControlState');if(state)state.textContent=hudControls.every(([id])=>settings[id]!==false)?'PROFILE: FULL HUD':'PROFILE: CUSTOM';if(save){try{localStorage.setItem(hudSettingsKey,JSON.stringify(settings))}catch(e){}}}
+let savedHUD={};try{savedHUD=JSON.parse(localStorage.getItem(hudSettingsKey)||'{}')||{}}catch(e){savedHUD={}}
+applyHUDSettings(savedHUD,false);
+hudControls.forEach(([id])=>{const input=$(id);if(input)input.addEventListener('change',()=>{const settings={};hudControls.forEach(([key])=>settings[key]=$(key).checked);applyHUDSettings(settings)})});
+const hudReset=$('hudReset');if(hudReset)hudReset.onclick=()=>{const defaults={};hudControls.forEach(([id])=>defaults[id]=true);applyHUDSettings(defaults)};
 updateHUD();setInterval(updateHUD,1000);
 </script>
 </body>
