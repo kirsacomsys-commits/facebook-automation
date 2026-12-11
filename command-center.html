@@ -139,7 +139,8 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <button data-page="credentials"><span>▧</span> Credentials</button>
 <button data-page="network"><span>⌖</span> Campus & partner network</button>
 <button data-page="attendance"><span>◷</span> Student attendance</button>
-<button data-page="finance"><span>＄</span> Finance & fees</button><button data-page="institution"><span>⌘</span> Institutional setup</button>
+<button data-page="finance"><span>＄</span> Finance & fees</button>
+<button data-page="library"><span>▤</span> Library & books</button><button data-page="institution"><span>⌘</span> Institutional setup</button>
 <button data-page="hr"><span>♙</span> HR & staff</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
 </div></div>
@@ -235,6 +236,12 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Assessment register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Create exams and add candidate marks against each assessment.</p></div><div class="tools"><input class="control search" id="asSearch" type="search" placeholder="Search exam, programme, assessor…"><select class="control" id="asFilter"><option value="all">All statuses</option><option>Draft</option><option>Scheduled</option><option>Completed</option><option>Archived</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Assessment</th><th>Programme</th><th>Type</th><th>Date</th><th>Marks</th><th>Assessor</th><th>Candidates</th><th>Status</th><th>Actions</th></tr></thead><tbody id="asRows"></tbody></table></div><div class="footnote" id="asCount">0 assessments</div></div>
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Candidate results</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Calculated from marks and pass thresholds defined for each assessment.</p></div><div class="tools"><select class="control" id="asExamSelect"><option value="all">All assessments</option></select><button class="btn" id="asAddResult">＋ Record marks</button></div></div><div class="tableWrap"><table><thead><tr><th>Candidate</th><th>Candidate ID</th><th>Assessment</th><th>Obtained</th><th>Maximum</th><th>Percentage</th><th>Grade</th><th>Outcome</th><th>Action</th></tr></thead><tbody id="asResultRows"></tbody></table></div><div class="footnote" id="asResultCount">0 results</div></div>
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Question bank</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Store question text, topic, type and marks for assessment preparation.</p></div><button class="btn primary" id="asAddQuestion">＋ Add question</button></div><div class="tableWrap"><table><thead><tr><th>Question / prompt</th><th>Topic</th><th>Type</th><th>Marks</th><th>Actions</th></tr></thead><tbody id="asQuestionRows"></tbody></table></div><div class="footnote" id="asQuestionCount">0 questions</div></div>
+</section><section class="page" id="page-library">
+<div class="heading"><div><div class="eyebrow">Learning resources / 13</div><h1>Library & Book Management</h1><p class="sub">Manage book inventory, issue and return activity, borrowing history and overdue items.</p></div><div class="actions"><button class="btn" id="lbExport">↓ Export CSV</button><button class="btn" id="lbIssue">↗ Issue book</button><button class="btn primary" id="lbAdd">＋ Add book</button></div></div>
+<div class="notice">LOCAL LIBRARY REGISTER · Inventory and circulation records are stored in this browser only. Barcode/RFID scanning, automated reminders and multi-campus synchronization are not connected.</div>
+<div class="grid"><div class="metric"><div class="metricTop">BOOK TITLES</div><strong id="lbTitles">0</strong><span class="trend">Catalogue records</span></div><div class="metric"><div class="metricTop">TOTAL COPIES</div><strong id="lbCopies">0</strong><span class="trend">Recorded inventory</span></div><div class="metric"><div class="metricTop">CURRENTLY ISSUED</div><strong id="lbIssued">0</strong><span class="trend">Open loans</span></div><div class="metric"><div class="metricTop">OVERDUE LOANS</div><strong id="lbOverdue">0</strong><span class="trend">Past due date</span></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Book catalogue & inventory</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Track ISBN, category, shelf location and available copies.</p></div><div class="tools"><input class="control search" id="lbSearch" type="search" placeholder="Search title, author, ISBN, category…"></div></div><div class="tableWrap"><table><thead><tr><th>Title</th><th>Author</th><th>ISBN / Code</th><th>Category</th><th>Shelf</th><th>Copies</th><th>Available</th><th>Actions</th></tr></thead><tbody id="lbBookRows"></tbody></table></div><div class="footnote" id="lbBookCount">0 titles</div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Issue & return register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Open loans, borrower details, due dates and returned-book history.</p></div><div class="tools"><input class="control search" id="lbLoanSearch" type="search" placeholder="Search borrower, student ID, book…"><select class="control" id="lbLoanFilter"><option value="all">All loans</option><option value="Issued">Issued</option><option value="Returned">Returned</option><option value="Overdue">Overdue</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Book</th><th>Borrower</th><th>Student / Staff ID</th><th>Issue date</th><th>Due date</th><th>Return date</th><th>Status</th><th>Action</th></tr></thead><tbody id="lbLoanRows"></tbody></table></div><div class="footnote" id="lbLoanCount">0 loans</div></div>
 </section><section class="page" id="page-finance">
 <div class="heading"><div><div class="eyebrow">Institutional operations / 12</div><h1>Finance & Fee Management</h1><p class="sub">Maintain learner invoices, fee schedules, payment entries and outstanding balances.</p></div><div class="actions"><button class="btn" id="fnExport">↓ Export CSV</button><button class="btn primary" id="fnAdd">＋ Create fee record</button></div></div>
 <div class="notice">LOCAL FINANCE REGISTER · Entries are stored in this browser only. This module does not process payments, connect to banks or payment gateways, issue tax invoices, or reconcile external transactions.</div>
@@ -765,7 +772,58 @@ function fnForm(id){
 $('fnAdd').onclick=()=>fnForm();$('fnSearch').addEventListener('input',fnRender);$('fnFilter').addEventListener('change',fnRender);
 $('fnExport').onclick=()=>{const cols=['invoice','studentId','name','programme','feeItem','dueDate','amount','paid','balance','status','reference'];const csv=[cols.join(','),...fnData.map(r=>cols.map(k=>'"'+String(k==='balance'?Number(r.amount)-Number(r.paid):k==='status'?fnStatus(r):r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-finance-fees.csv';a.click();URL.revokeObjectURL(a.href)};
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender();if(page==='credentials')crRender();if(page==='network')nwRender();if(page==='attendance')atRender();if(page==='finance')fnRender()}
+
+const LB_KEY='aipect-library-register-v1';
+let lbData={books:[],loans:[]};try{const v=JSON.parse(localStorage.getItem(LB_KEY)||'{}');lbData={books:Array.isArray(v.books)?v.books:[],loans:Array.isArray(v.loans)?v.loans:[]}}catch(e){}
+function lbSave(){localStorage.setItem(LB_KEY,JSON.stringify(lbData))}
+function lbBook(id){return lbData.books.find(b=>b.id===id)}
+function lbOpenLoans(bookId){return lbData.loans.filter(l=>l.bookId===bookId&&l.status==='Issued').length}
+function lbLoanStatus(l){return l.status==='Returned'?'Returned':l.dueDate&&l.dueDate<new Date().toISOString().slice(0,10)?'Overdue':'Issued'}
+function lbRender(){
+ const q=($('lbSearch')?.value||'').toLowerCase().trim(),lq=($('lbLoanSearch')?.value||'').toLowerCase().trim(),filter=$('lbLoanFilter')?.value||'all';
+ const books=lbData.books.filter(b=>[b.title,b.author,b.isbn,b.category,b.shelf].join(' ').toLowerCase().includes(q));
+ const open=lbData.loans.filter(l=>l.status==='Issued'),overdue=open.filter(l=>lbLoanStatus(l)==='Overdue');
+ $('lbTitles').textContent=lbData.books.length;$('lbCopies').textContent=lbData.books.reduce((n,b)=>n+Number(b.copies||0),0);$('lbIssued').textContent=open.length;$('lbOverdue').textContent=overdue.length;
+ $('lbBookRows').innerHTML=books.length?books.map(b=>{const available=Math.max(0,Number(b.copies)-lbOpenLoans(b.id));return '<tr><td>'+esc(b.title)+'</td><td>'+esc(b.author)+'</td><td>'+esc(b.isbn||'—')+'</td><td>'+esc(b.category||'—')+'</td><td>'+esc(b.shelf||'—')+'</td><td>'+Number(b.copies)+'</td><td>'+available+'</td><td><button class="btn small" data-lb-edit="'+esc(b.id)+'">Edit</button> <button class="btn small" data-lb-delete="'+esc(b.id)+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="8" class="empty">No books match this search.</td></tr>';
+ $('lbBookCount').textContent=books.length+' matching titles · '+lbData.books.length+' total titles';
+ const loans=lbData.loans.filter(l=>(filter==='all'||lbLoanStatus(l)===filter)&&[l.title,l.borrower,l.borrowerId,l.loanId].join(' ').toLowerCase().includes(lq));
+ $('lbLoanRows').innerHTML=loans.length?loans.slice().sort((a,b)=>(b.issueDate||'').localeCompare(a.issueDate||'')).map(l=>{const st=lbLoanStatus(l);return '<tr><td>'+esc(l.title)+'</td><td>'+esc(l.borrower)+'</td><td>'+esc(l.borrowerId)+'</td><td>'+esc(l.issueDate)+'</td><td>'+esc(l.dueDate)+'</td><td>'+esc(l.returnDate||'—')+'</td><td>'+tag(st)+'</td><td>'+(l.status==='Issued'?'<button class="btn small" data-lb-return="'+esc(l.id)+'">Mark returned</button>':'<span class="muted">Closed</span>')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="empty">No loans match these filters.</td></tr>';
+ $('lbLoanCount').textContent=loans.length+' matching loans · '+lbData.loans.length+' total';
+ $('lbBookRows').querySelectorAll('[data-lb-edit]').forEach(b=>b.onclick=()=>lbBookForm(b.dataset.lbEdit));
+ $('lbBookRows').querySelectorAll('[data-lb-delete]').forEach(b=>b.onclick=()=>{if(lbOpenLoans(b.dataset.lbDelete)){alert('This title has open loans. Return all copies before deleting it.');return}if(confirm('Delete this book from the catalogue?')){lbData.books=lbData.books.filter(x=>x.id!==b.dataset.lbDelete);lbSave();lbRender()}});
+ $('lbLoanRows').querySelectorAll('[data-lb-return]').forEach(b=>b.onclick=()=>{const l=lbData.loans.find(x=>x.id===b.dataset.lbReturn);if(l&&confirm('Mark this book as returned today?')){l.status='Returned';l.returnDate=new Date().toISOString().slice(0,10);lbSave();lbRender()}});
+}
+function lbBookForm(id){
+ const old=lbBook(id)||{},ask=(label,value)=>asAsk(label,value??'');
+ const title=ask('Book title',old.title);if(title===null||!title)return;
+ const author=ask('Author / editor',old.author);if(author===null)return;
+ const isbn=ask('ISBN / catalogue code',old.isbn);if(isbn===null)return;
+ const category=ask('Category / subject',old.category);if(category===null)return;
+ const shelf=ask('Shelf / location',old.shelf);if(shelf===null)return;
+ const copiesText=ask('Total physical copies',old.copies??'1');if(copiesText===null)return;
+ const copies=Number(copiesText);if(!Number.isInteger(copies)||copies<1||copies<lbOpenLoans(id||'__new__')){alert('Copies must be a whole number and cannot be fewer than currently issued copies.');return}
+ if(isbn&&lbData.books.some(b=>b.id!==id&&b.isbn.toLowerCase()===isbn.toLowerCase())){alert('That ISBN / catalogue code already exists.');return}
+ const record={id:id||'BK-'+Date.now(),title,author,isbn,category,shelf,copies};
+ if(id)lbData.books=lbData.books.map(b=>b.id===id?record:b);else lbData.books.unshift(record);lbSave();lbRender();
+}
+function lbIssueForm(){
+ if(!lbData.books.length){alert('Add a book to the catalogue before issuing it.');return}
+ const ask=(label,value)=>asAsk(label,value??'');
+ const code=ask('Enter exact ISBN / catalogue code or book title', '');if(code===null)return;
+ const b=lbData.books.find(x=>x.isbn.toLowerCase()===code.toLowerCase()||x.title.toLowerCase()===code.toLowerCase());
+ if(!b){alert('Book not found. Enter its exact title or catalogue code.');return}
+ if(Number(b.copies)-lbOpenLoans(b.id)<=0){alert('No available copies for this title.');return}
+ const borrowerId=ask('Borrower student / staff ID','');if(borrowerId===null||!borrowerId)return;
+ const borrower=ask('Borrower full name','');if(borrower===null||!borrower)return;
+ const issueDate=ask('Issue date (YYYY-MM-DD)',new Date().toISOString().slice(0,10));if(issueDate===null||!issueDate)return;
+ const dueDate=ask('Due date (YYYY-MM-DD)','');if(dueDate===null||!dueDate)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(issueDate)||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||dueDate<issueDate){alert('Enter valid YYYY-MM-DD dates. Due date must not be earlier than issue date.');return}
+ lbData.loans.unshift({id:'LOAN-'+Date.now(),loanId:'AIPECT-L-'+Date.now(),bookId:b.id,title:b.title,borrowerId,borrower,issueDate,dueDate,status:'Issued',returnDate:''});lbSave();lbRender();
+}
+$('lbAdd').onclick=()=>lbBookForm();$('lbIssue').onclick=lbIssueForm;$('lbSearch').addEventListener('input',lbRender);$('lbLoanSearch').addEventListener('input',lbRender);$('lbLoanFilter').addEventListener('change',lbRender);
+$('lbExport').onclick=()=>{const cols=['loanId','title','borrower','borrowerId','issueDate','dueDate','returnDate','status'];const csv=[cols.join(','),...lbData.loans.map(l=>cols.map(k=>'"'+String(l[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-library-loans.csv';a.click();URL.revokeObjectURL(a.href)};
+
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender();if(page==='credentials')crRender();if(page==='network')nwRender();if(page==='attendance')atRender();if(page==='finance')fnRender();if(page==='library')lbRender()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
