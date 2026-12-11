@@ -122,6 +122,9 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 
 /* Institutional Setup module */
 .institutionPanel{padding:0;overflow:hidden}.institutionTabs{display:flex;gap:5px;overflow:auto;padding:13px 16px;border-bottom:1px solid var(--line);background:#091a2a}.institutionTab{white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:8px;padding:10px 12px;font-size:11px;font-weight:700}.institutionTab.active,.institutionTab:hover{color:var(--cyan);border-color:#55e7ed55;background:#123047}.institutionToolbar{display:flex;justify-content:space-between;align-items:end;gap:14px;padding:19px 18px}.institutionToolbar h2{margin:5px 0;font-size:18px}.institutionToolbar p{font-size:10px;margin:0}.institutionTableWrap{overflow:auto;padding:0 18px 15px}.institutionTable{min-width:780px}.institutionTable td{vertical-align:top}.institutionName{font-weight:750;color:#e8f8ff}.institutionSub{display:block;color:var(--muted);font-size:9px;margin-top:3px;max-width:420px;white-space:normal}.institutionActions{display:flex;gap:6px;flex-wrap:wrap}.institutionActions .btn{padding:6px 9px;font-size:10px}.institutionTree{display:grid;gap:8px;padding:0 18px 18px}.institutionTreeRow{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid #25415b;border-radius:10px;background:#0a1d2d;min-width:0}.institutionTreeRow[data-depth="1"]{margin-left:22px}.institutionTreeRow[data-depth="2"]{margin-left:44px}.institutionTreeRow[data-depth="3"]{margin-left:66px}.institutionTreeRow[data-depth="4"]{margin-left:88px}.institutionTreeRow[data-depth="5"]{margin-left:110px}.institutionTreeRow[data-depth="6"]{margin-left:132px}.institutionTreeMark{color:var(--cyan);font-size:17px}.institutionTreeMain{min-width:0;flex:1}.institutionTreeMain b{display:block;font-size:11px}.institutionTreeMain small{display:block;color:var(--muted);font-size:9px}.institutionTreeMeta{color:var(--muted);font-size:9px;text-align:right}.institutionEmpty{padding:36px 18px;text-align:center;color:var(--muted);font-size:11px}.institutionFoot{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line);color:#7896aa;font:9px ui-monospace,monospace}.institutionForm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.institutionForm .field.full{grid-column:1/-1}.institutionForm textarea{width:100%;min-height:82px;resize:vertical;background:#071827;border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--ink);font:inherit}.institutionPill{display:inline-block;border:1px solid #55e7ed38;border-radius:20px;padding:3px 7px;color:var(--cyan);font-size:9px}@media(max-width:700px){.institutionToolbar{display:grid;align-items:start}.institutionToolbar .tools{width:100%}.institutionToolbar .control.search{width:100%}.institutionForm{grid-template-columns:1fr}.institutionForm .field.full{grid-column:auto}.institutionTreeRow[data-depth="1"]{margin-left:8px}.institutionTreeRow[data-depth="2"]{margin-left:16px}.institutionTreeRow[data-depth="3"]{margin-left:24px}.institutionTreeRow[data-depth="4"]{margin-left:32px}.institutionTreeRow[data-depth="5"]{margin-left:40px}.institutionTreeRow[data-depth="6"]{margin-left:48px}.institutionFoot{font-size:8px}}
+
+/* HR and staff register */
+#page-hr .tablePanel{overflow:hidden}#page-hr .institutionTable{min-width:1050px}#page-hr .panelHead{align-items:flex-end}#page-hr .institutionName{display:block}#page-hr .institutionActions{min-width:145px}.hrIdentity{display:flex;align-items:center;gap:9px}.hrAvatar{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:#123047;border:1px solid #55e7ed44;color:var(--cyan);font-weight:800;font-size:11px}.hrIdentityText{min-width:0}.hrIdentityText b{display:block;color:#e8f8ff;font-size:11px}.hrIdentityText small{display:block;color:var(--muted);font-size:9px}.hrForm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hrForm .field.full{grid-column:1/-1}.hrForm textarea{width:100%;min-height:72px;background:#071827;border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--ink);font:inherit}.hrPill{display:inline-block;border:1px solid #55e7ed38;border-radius:20px;padding:3px 7px;color:var(--cyan);font-size:9px}.hrEmpty{padding:34px;text-align:center;color:var(--muted);font-size:11px}@media(max-width:700px){.hrForm{grid-template-columns:1fr}.hrForm .field.full{grid-column:auto}#page-hr .panelHead{align-items:stretch}}
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -134,6 +137,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <button data-page="calendar"><span>▦</span> Interview calendar</button>
 <button data-page="courses"><span>▣</span> Courses</button>
 <button data-page="institution"><span>⌘</span> Institutional setup</button>
+<button data-page="hr"><span>♙</span> HR & staff</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
 </div></div>
 <div><div class="sideLabel">QUICK ACTIONS</div><div class="nav"><button id="addQuick"><span>＋</span> Add applicant</button><button id="exportQuick"><span>⇩</span> Export records</button><button id="resetDemo"><span>↺</span> Reset sample data</button></div></div>
@@ -213,6 +217,20 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="calendarToolbar panel"><div class="actions"><button class="btn" id="calendarPrev" aria-label="Previous month">←</button><button class="btn" id="calendarNext" aria-label="Next month">→</button><h2 id="calendarMonth" style="margin:0 10px;font-size:15px"></h2></div><div class="calendarLegend"><span><i class="scheduledDot"></i> Scheduled</span><span><i class="completedDot"></i> Completed</span><span><i class="cancelledDot"></i> Cancelled</span></div></div>
 <div class="calendarLayout"><section class="panel"><div class="calendarGrid" id="calendarGrid"></div></section><aside class="panel calendarDayPanel"><div class="panelHead"><h2 id="calendarDayTitle">Selected day</h2><span class="tag" id="calendarDayCount">0 APPOINTMENTS</span></div><div id="calendarDayList"></div></aside></div>
 <div class="panel calendarSummary"><div class="panelHead"><h2>Monthly appointment summary</h2><span class="tag">CURRENT VIEW</span></div><div class="calendarStats" id="calendarStats"></div></div>
+</section>
+<section class="page" id="page-hr">
+<div class="heading"><div><div class="eyebrow">People operations / 06</div><h1>HR & Staff Management</h1><p class="sub">Maintain staff, trainers and assessors, connected to institutional departments, positions and campuses.</p></div><div class="actions"><button class="btn" id="hrExport">↓ Export staff CSV</button><button class="btn primary" id="hrAdd">＋ Add staff member</button></div></div>
+<div class="notice">LOCAL HR REGISTER · Records are stored in this browser only. This is not a payroll system, verified personnel file, attendance system or secure multi-user HRMS.</div>
+<div class="grid">
+<div class="metric"><div class="metricTop">TOTAL PEOPLE</div><strong id="hrMetricTotal">0</strong><span class="trend">Staff, trainers and assessors</span></div>
+<div class="metric"><div class="metricTop">EMPLOYEES</div><strong id="hrMetricEmployees">0</strong><span class="trend">Employment records</span></div>
+<div class="metric"><div class="metricTop">TRAINERS</div><strong id="hrMetricTrainers">0</strong><span class="trend">Training delivery team</span></div>
+<div class="metric"><div class="metricTop">ASSESSORS</div><strong id="hrMetricAssessors">0</strong><span class="trend">Assessment personnel</span></div>
+</div>
+<div class="panel tablePanel" style="margin-top:16px">
+<div class="panelHead"><div><h2>People directory</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Staff records reference the Institutional Setup master lists.</p></div><div class="tools"><input class="control search" id="hrSearch" type="search" placeholder="Search name, ID, email…"><select class="control" id="hrCategoryFilter"><option value="all">All categories</option><option>Employee</option><option>Trainer</option><option>Assessor</option><option>Employee & Trainer</option><option>Employee & Assessor</option></select><select class="control" id="hrStatusFilter"><option value="Active">Active</option><option value="All">All statuses</option><option value="On Leave">On Leave</option><option value="Inactive">Inactive</option></select></div></div>
+<div class="tableWrap"><table class="institutionTable"><thead><tr><th>Staff member</th><th>Category</th><th>Department / Position</th><th>Campus</th><th>Employment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="hrRows"></tbody></table></div>
+<div class="footnote" id="hrRecordCount">0 records</div></div>
 </section>
 <section class="page" id="page-institution">
 <div class="heading"><div><div class="eyebrow">Institutional governance / master setup</div><h1>Institutional setup</h1><p class="sub">Configure the AIPECT organisation, departments, academies, campuses and reporting structure.</p></div><div class="actions"><button class="btn" id="institutionExport">↓ Export current section</button><button class="btn primary" id="institutionAdd">＋ Add record</button></div></div>
@@ -399,7 +417,81 @@ commandResults.addEventListener('click',e=>{const b=e.target.closest('[data-comm
 commandModal.addEventListener('click',e=>{if(e.target===commandModal)closeCommand()});
 document.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();openCommand();return}if((e.ctrlKey||e.metaKey)&&key==='n'){e.preventDefault();openApplicant();return}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&key==='e'){e.preventDefault();csv();return}if(e.key==='Escape'&&commandModal.classList.contains('open')){closeCommand();return}if(commandModal.classList.contains('open')&&e.key==='Enter'){const first=commandResults.querySelector('[data-command]');if(first)runCommand(first.dataset.command)}});
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender()}
+
+// ===== AIPECT HR & Staff Management: browser-local register =====
+const HR_KEY='aipect-hr-staff-v1';
+let hrPeople=[];try{const stored=JSON.parse(localStorage.getItem(HR_KEY)||'[]');hrPeople=Array.isArray(stored)?stored:[]}catch(e){hrPeople=[]}
+let hrEditing=null;
+function hrSave(){try{localStorage.setItem(HR_KEY,JSON.stringify(hrPeople))}catch(e){alert('Browser storage is full or unavailable. Export your staff register and try again.');throw e}}
+function hrId(){return 'HR-'+Date.now().toString().slice(-7)}
+function hrMaster(){try{const raw=JSON.parse(localStorage.getItem(INST_KEY)||'null');return raw&&Array.isArray(raw.departments)?raw:{departments:[],positions:[],campuses:[]}}catch(e){return {departments:[],positions:[],campuses:[]}}}
+function hrSafe(v){return esc(v??'')}
+function hrMasterOptions(list,valueKey,labelFn,current){return '<option value="">— Not assigned —</option>'+list.map(x=>'<option value="'+hrSafe(x[valueKey])+'" '+(x[valueKey]===current?'selected':'')+'>'+hrSafe(labelFn(x))+'</option>').join('')}
+function hrField(label,key,value,type='text',required=false,full=false,options=[]){
+ const req=required?'required':'',cls=full?'field full':'field';
+ if(type==='select')return '<label class="'+cls+'">'+label+'<select name="'+key+'" '+req+'>'+options.map(v=>'<option '+(v===value?'selected':'')+'>'+hrSafe(v)+'</option>').join('')+'</select></label>';
+ if(type==='textarea')return '<label class="'+cls+'">'+label+'<textarea name="'+key+'" maxlength="1400" '+req+'>'+hrSafe(value)+'</textarea></label>';
+ return '<label class="'+cls+'">'+label+'<input name="'+key+'" type="'+type+'" value="'+hrSafe(value)+'" maxlength="180" '+req+'></label>';
+}
+function hrOpenForm(id){
+ const old=hrPeople.find(x=>x.id===id)||null;hrEditing=id||null;const master=hrMaster();
+ const departments=master.departments||[],positions=master.positions||[],campuses=master.campuses||[];
+ const modal=document.createElement('div');modal.className='modal open';modal.id='hrRecordModal';
+ const f=(label,key,opts)=>hrField(label,key,old?.[key]??'',opts?.type||'text',!!opts?.required,!!opts?.full,opts?.options||[]);
+ modal.innerHTML='<form class="dialog" id="hrRecordForm"><div class="dialogHead"><div><div class="eyebrow">AIPECT PEOPLE OPERATIONS</div><h2>'+(old?'Edit staff record':'Add staff member')+'</h2></div><button type="button" class="close" data-hr-close>×</button></div><div class="hrForm">'+
+ f('Staff ID','staffId',{required:true})+
+ f('Full name','name',{required:true})+
+ f('Email address','email',{type:'email'})+
+ f('Phone / WhatsApp','phone')+
+ f('Personnel category','category',{type:'select',required:true,options:['Employee','Trainer','Assessor','Employee & Trainer','Employee & Assessor']})+
+ '<label class="field">Department<select name="department">'+hrMasterOptions(departments,'code',x=>x.code+' · '+x.name,old?.department||'')+'</select></label>'+
+ '<label class="field">Position / designation<select name="position">'+hrMasterOptions(positions,'id',x=>x.title,old?.position||'')+'</select></label>'+
+ '<label class="field">Campus / centre<select name="campus">'+hrMasterOptions(campuses,'id',x=>x.name+(x.city?' · '+x.city:''),old?.campus||'')+'</select></label>'+
+ '<label class="field">Reports to (staff member)<select name="manager"><option value="">— Not assigned —</option>'+hrPeople.filter(x=>x.id!==old?.id).map(x=>'<option value="'+hrSafe(x.id)+'" '+(x.id===(old?.manager||'')?'selected':'')+'>'+hrSafe(x.name)+' · '+hrSafe(x.staffId)+'</option>').join('')+'</select></label>'+
+ f('Employment type','employmentType',{type:'select',options:['Full-time','Part-time','Contract','Visiting','Volunteer','Intern','Not specified']})+
+ f('Joining date','joiningDate',{type:'date'})+
+ f('Highest qualification','qualification')+
+ f('Relevant experience','experience')+
+ f('Record status','status',{type:'select',required:true,options:['Active','On Leave','Inactive']})+
+ f('Notes / professional specialisation','notes',{type:'textarea',full:true})+
+ '</div><div class="actions" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn" data-hr-close>Cancel</button><button type="submit" class="btn primary">Save staff record</button></div></form>';
+ document.body.appendChild(modal);modal.querySelectorAll('[data-hr-close]').forEach(b=>b.onclick=()=>modal.remove());modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const fd=new FormData(e.currentTarget),item={...(old||{}),id:old?.id||hrId(),updatedAt:new Date().toISOString()};
+  ['staffId','name','email','phone','category','department','position','campus','manager','employmentType','joiningDate','qualification','experience','status','notes'].forEach(k=>item[k]=String(fd.get(k)||'').trim());
+  if(hrPeople.some(x=>x.staffId.toLowerCase()===item.staffId.toLowerCase()&&x.id!==item.id)){alert('This Staff ID is already in use.');return}
+  if(item.email&&hrPeople.some(x=>x.email&&x.email.toLowerCase()===item.email.toLowerCase()&&x.id!==item.id)){alert('This email address is already assigned to another staff record.');return}
+  if(item.manager===item.id){alert('A staff member cannot report to themselves.');return}
+  if(item.manager){let parent=item.manager,seen=new Set([item.id]);while(parent){if(seen.has(parent)){alert('This reporting relationship would create a circular chain.');return}seen.add(parent);parent=hrPeople.find(x=>x.id===parent)?.manager||''}}
+  if(old)hrPeople=hrPeople.map(x=>x.id===old.id?item:x);else hrPeople.push(item);
+  hrSave();modal.remove();hrRender();
+ };
+}
+function hrArchive(id){const x=hrPeople.find(p=>p.id===id);if(!x)return;x.status=x.status==='Inactive'?'Active':'Inactive';x.updatedAt=new Date().toISOString();hrSave();hrRender()}
+function hrDelete(id){const x=hrPeople.find(p=>p.id===id);if(!x||!confirm('Permanently delete staff record '+x.staffId+'?'))return;hrPeople=hrPeople.filter(p=>p.id!==id);hrPeople.forEach(p=>{if(p.manager===id)p.manager=''});hrSave();hrRender()}
+function hrExport(){
+ const keys=['id','staffId','name','email','phone','category','department','position','campus','manager','employmentType','joiningDate','qualification','experience','status','notes'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csv=[keys.join(','),...hrPeople.map(x=>keys.map(k=>q(x[k])).join(','))].join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aipect-hr-staff.csv';a.click();URL.revokeObjectURL(url);
+}
+function hrRender(){
+ if(!$('hrRows'))return;
+ const term=$('hrSearch').value.trim().toLowerCase(),category=$('hrCategoryFilter').value,status=$('hrStatusFilter').value;
+ const active=hrPeople.filter(x=>x.status==='Active'),employees=active.filter(x=>x.category?.includes('Employee')),trainers=active.filter(x=>x.category?.includes('Trainer')),assessors=active.filter(x=>x.category?.includes('Assessor'));
+ $('hrMetricTotal').textContent=active.length;$('hrMetricEmployees').textContent=employees.length;$('hrMetricTrainers').textContent=trainers.length;$('hrMetricAssessors').textContent=assessors.length;
+ const master=hrMaster();
+ const rows=hrPeople.filter(x=>(category==='all'||x.category===category)&&(status==='All'||x.status===status)&&JSON.stringify(x).toLowerCase().includes(term));
+ $('hrRecordCount').textContent=rows.length+' of '+hrPeople.length+' staff records';
+ const rel=(list,id,key,label)=>{const x=list.find(y=>y[key]===id);return x?label(x):'—'};
+ $('hrRows').innerHTML=rows.length?rows.map(x=>{
+  const department=rel(master.departments||[],x.department,'code',y=>y.name),position=rel(master.positions||[],x.position,'id',y=>y.title),campus=rel(master.campuses||[],x.campus,'id',y=>y.name),initial=(x.name||'?').trim().split(/\s+/).slice(0,2).map(z=>z[0]).join('').toUpperCase();
+  return '<tr><td><div class="hrIdentity"><span class="hrAvatar">'+hrSafe(initial)+'</span><div class="hrIdentityText"><b>'+hrSafe(x.name)+'</b><small>'+hrSafe(x.staffId)+' · '+hrSafe(x.email||x.phone||'No contact saved')+'</small></div></div></td><td><span class="hrPill">'+hrSafe(x.category)+'</span></td><td><span class="institutionName">'+hrSafe(department)+'</span><span class="institutionSub">'+hrSafe(position)+'</span></td><td>'+hrSafe(campus)+'</td><td>'+hrSafe(x.employmentType||'—')+'<span class="institutionSub">'+hrSafe(x.joiningDate||'No joining date')+'</span></td><td>'+tag(x.status||'Inactive')+'</td><td><div class="institutionActions"><button class="btn" data-hr-edit="'+hrSafe(x.id)+'">Edit</button><button class="btn" data-hr-status="'+hrSafe(x.id)+'">'+(x.status==='Inactive'?'Restore':'Deactivate')+'</button><button class="btn danger" data-hr-delete="'+hrSafe(x.id)+'">Delete</button></div></td></tr>';
+ }).join(''):'<tr><td colspan="7"><div class="hrEmpty">No staff records match this view. Add a staff member to begin.</div></td></tr>';
+ $('hrRows').querySelectorAll('[data-hr-edit]').forEach(b=>b.onclick=()=>hrOpenForm(b.dataset.hrEdit));$('hrRows').querySelectorAll('[data-hr-status]').forEach(b=>b.onclick=()=>hrArchive(b.dataset.hrStatus));$('hrRows').querySelectorAll('[data-hr-delete]').forEach(b=>b.onclick=()=>hrDelete(b.dataset.hrDelete));
+}
+$('hrAdd').onclick=()=>hrOpenForm();$('hrExport').onclick=hrExport;$('hrSearch').addEventListener('input',hrRender);$('hrCategoryFilter').addEventListener('change',hrRender);$('hrStatusFilter').addEventListener('change',hrRender);
+
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
@@ -646,7 +738,7 @@ $('exportEvaluations').onclick=()=>{
  const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(13,10));
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aipect-interview-evaluations.csv';a.click();URL.revokeObjectURL(url);
 };
-function renderAll(){renderOverview();renderRows();renderCourses();renderInsights();renderCalendar();renderAlerts();if(document.getElementById('page-institution')?.classList.contains('active'))instRender()}
+function renderAll(){renderOverview();renderRows();renderCourses();renderInsights();renderCalendar();renderAlerts();if(document.getElementById('page-institution')?.classList.contains('active'))instRender();if(document.getElementById('page-hr')?.classList.contains('active'))hrRender()}
 async function renderAlerts(){
  const list=$('alertList'),count=$('alertCount');if(!list||!count)return;
  const today=new Date().toISOString().slice(0,10),alerts=[];
