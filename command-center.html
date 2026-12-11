@@ -214,6 +214,10 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="panel tablePanel"><div class="panelHead"><div><span class="eyebrow">15 FUNCTIONAL DEPARTMENTS</span><h2>Department command overview</h2><p class="muted">Select a department to open its operational workspace. Counts reflect records stored in this browser only.</p></div><span class="tag">15 DEPARTMENTS</span></div>
 <div id="institutionOverviewGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:14px"></div></div>
 <div class="layout" style="margin-bottom:16px">
+<section class="panel"><div class="panelHead"><div><span class="eyebrow">EXECUTIVE PRIORITIES / 02</span><h2>Approvals & overdue actions</h2><p class="muted">Items requiring management attention from current local registers.</p></div><span class="tag">ACTION MONITOR</span></div><div id="ioPriorityList" class="activity"></div></section>
+<section class="panel"><div class="panelHead"><div><span class="eyebrow">FINANCIAL POSITION / 03</span><h2>Fee collection snapshot</h2><p class="muted">Totals calculated from recorded student fee invoices.</p></div><span class="tag">PKR</span></div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="metric"><div class="metricTop">INVOICED</div><strong id="ioInvoiced" style="font-size:18px">PKR 0</strong></div><div class="metric"><div class="metricTop">RECEIVED</div><strong id="ioReceived" style="font-size:18px">PKR 0</strong></div><div class="metric"><div class="metricTop">OUTSTANDING</div><strong id="ioOutstanding" style="font-size:18px">PKR 0</strong></div><div class="metric"><div class="metricTop">COLLECTION RATE</div><strong id="ioCollectionRate" style="font-size:18px">0%</strong></div></div><div id="ioFinanceBar" style="margin-top:16px"></div></section>
+</div>
+<div class="panel" style="margin-bottom:16px"><div class="panelHead"><div><span class="eyebrow">DEPARTMENT SIGNAL / 04</span><h2>Operational record distribution</h2><p class="muted">Relative record volume by functional area; select a row to open its workspace.</p></div><span class="tag">REGISTER COVERAGE</span></div><div id="ioDepartmentBars" style="padding:14px"></div></div><div class="layout" style="margin-bottom:16px">
 <div class="panel"><div class="panelHead"><div><h2>Institutional activity summary</h2><span class="muted">Coverage of major operational systems</span></div></div><div id="institutionOverviewSummary" class="activity"></div></div>
 <div class="panel"><div class="panelHead"><div><h2>Management workspace status</h2><span class="tag">SYSTEM SCOPE</span></div></div><div id="institutionOverviewStatus" class="activity"></div></div>
 </div>
@@ -2036,9 +2040,9 @@ const ioModules=[
 {code:'TTA',name:'Trade & Technology Academies',page:'courses',keys:['aipect-academic-register-v1']},
 {code:'SAV',name:'Skills Assessment & Verification',page:'assessment',keys:['aipect-assessment-register-v1','aipect-student-attendance-v1','aipect-assessment-certification-qa-v1']},
 {code:'CCM',name:'Certification & Credential Management',page:'credentials',keys:['aipect-credential-register-v1','aipect-credential-operations-v1']},
-{code:'IRI',name:'Industry Research & Intelligence',page:'intelligence',keys:['aipect-industry-research-intelligence-v1','aipect-research-innovation-v1']},
-{code:'ECR',name:'Employer & Corporate Relations',page:'employers',keys:['aipect-employer-relations-v1','aipect-agreements-mou-v1']},
-{code:'CDR',name:'Career Development & Recruitment',page:'career',keys:['aipect-career-development-v1']},
+{code:'IRI',name:'Industry Research & Intelligence',page:'intelligence',keys:['aipect-industry-intelligence-v1','aipect-research-innovation-v1']},
+{code:'ECR',name:'Employer & Corporate Relations',page:'employers',keys:['aipect-employer-industry-relations-v1','aipect-agreements-mou-v1']},
+{code:'CDR',name:'Career Development & Recruitment',page:'career',keys:['aipect-career-recruitment-v1']},
 {code:'FDW',name:'Freelancing & Digital Work',page:'freelance',keys:['aipect-freelance-digital-work-v1']},
 {code:'EBI',name:'Entrepreneurship & Business Incubation',page:'incubation',keys:['aipect-entrepreneurship-incubation-v1']},
 {code:'CPN',name:'Campus & Training Partner Network',page:'network',keys:['aipect-campus-partner-network-v1']},
@@ -2049,6 +2053,42 @@ const ioModules=[
 ];
 function ioRead(key){try{const v=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(v))return v.length;if(v&&typeof v==='object'){let n=0;Object.values(v).forEach(x=>{if(Array.isArray(x))n+=x.length});return n}return 0}catch(e){return 0}}
 function ioModuleCount(m){return m.keys.reduce((n,k)=>n+ioRead(k),0)}
+function ioReadValue(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+function ioRows(key,prop){const v=ioReadValue(key);if(Array.isArray(v))return v;if(v&&prop&&Array.isArray(v[prop]))return v[prop];if(v&&typeof v==='object')return Object.values(v).filter(x=>x&&typeof x==='object');return []}
+function ioMoney(n){return 'PKR '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:0})}
+function renderExecutiveSignals(){
+const today=new Date().toISOString().slice(0,10),pending=[],overdue=[];
+const add=(label,n,page)=>{if(n>0)pending.push({label,n,page})};
+const addLate=(label,n,page)=>{if(n>0)overdue.push({label,n,page})};
+const requests=ioRows('aipect-procurement-inventory-v1','requests');
+add('Purchase requests awaiting review',requests.filter(x=>['Submitted','Under Review'].includes(x.status)).length,'procurement');
+const results=ioRows('aipect-assessment-certification-qa-v1','results');
+add('Assessment results awaiting decision',results.filter(x=>!['Approved','Rejected'].includes(x.status)).length,'assessment-quality');
+const credential=ioRows('aipect-credential-operations-v1','requests');
+add('Credential applications awaiting review',credential.filter(x=>['Received','Under Review','More Evidence Required','Eligible','Approved for Issue'].includes(x.status)).length,'credential-operations');
+const policies=ioRows('aipect-policy-document-control-v1','documents');
+add('Policies / documents in review',policies.filter(x=>['Under Review'].includes(x.status)).length,'policies');
+const events=ioRows('aipect-events-activities-v1','events');
+add('Events awaiting approval',events.filter(x=>x.status==='Pending Approval').length,'events');
+const audits=ioRows('aipect-quality-assurance-v1','findings');
+addLate('Overdue QA findings',audits.filter(x=>!['Closed','Accepted Risk'].includes(x.status)&&x.dueDate&&x.dueDate<today).length,'quality');
+const tickets=ioRows('aipect-complaints-support-v1');
+addLate('Overdue support tickets',tickets.filter(x=>!['Resolved','Closed'].includes(x.status)&&x.dueDate&&x.dueDate<today).length,'support');
+const risks=ioRows('aipect-institutional-risk-v1','risks');
+addLate('Overdue risk reviews',risks.filter(x=>!['Closed','Accepted'].includes(x.status)&&x.reviewDate&&x.reviewDate<today).length,'risk');
+const agreements=ioRows('aipect-agreements-mou-v1','obligations');
+addLate('Overdue agreement obligations',agreements.filter(x=>!['Completed','Waived'].includes(x.status)&&x.dueDate&&x.dueDate<today).length,'agreements');
+const fees=ioRows('aipect-finance-fees-v1');
+const invoiced=fees.reduce((n,x)=>n+Number(x.amount||0),0),received=fees.reduce((n,x)=>n+Number(x.paid||0),0),outstanding=Math.max(0,invoiced-received);
+$('ioInvoiced').textContent=ioMoney(invoiced);$('ioReceived').textContent=ioMoney(received);$('ioOutstanding').textContent=ioMoney(outstanding);$('ioCollectionRate').textContent=(invoiced?Math.round(received/invoiced*100):0)+'%';
+$('ioFinanceBar').innerHTML='<div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px"><span>COLLECTED</span><b>'+(invoiced?Math.round(received/invoiced*100):0)+'%</b></div><div style="height:9px;background:var(--line);border-radius:10px;overflow:hidden"><i style="display:block;height:100%;width:'+(invoiced?Math.min(100,received/invoiced*100):0)+'%;background:var(--cyan);border-radius:10px"></i></div>';
+const priorities=[...pending.map(x=>({...x,type:'PENDING'})),...overdue.map(x=>({...x,type:'OVERDUE'}))];
+$('ioPriorityList').innerHTML=priorities.length?priorities.map(x=>'<button type="button" class="event" data-io-priority="'+x.page+'" style="width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer"><span class="eventIcon">'+(x.type==='OVERDUE'?'!':'◷')+'</span><div style="flex:1"><b>'+esc(x.label)+'</b><small>'+x.type+' · Open module</small></div><strong style="color:var(--cyan)">'+x.n+'</strong></button>').join(''):'<div class="event"><span class="eventIcon">✓</span><div><b>No outstanding items detected</b><small>No matching pending approvals or overdue records in available registers.</small></div></div>';
+document.querySelectorAll('[data-io-priority]').forEach(b=>b.onclick=()=>nav(b.dataset.ioPriority));
+const ranked=ioModules.map(m=>({name:m.name,page:m.page,count:ioModuleCount(m)})).sort((a,b)=>b.count-a.count),max=Math.max(1,...ranked.map(x=>x.count));
+$('ioDepartmentBars').innerHTML=ranked.map(x=>'<button type="button" data-io-bar="'+x.page+'" style="display:grid;grid-template-columns:minmax(130px,1fr) minmax(70px,2fr) 34px;gap:10px;align-items:center;width:100%;padding:7px 0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer"><span style="font-size:10px">'+esc(x.name)+'</span><span style="height:7px;background:var(--line);border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:'+(x.count/max*100)+'%;background:var(--cyan);border-radius:8px"></i></span><b style="font-size:11px;text-align:right">'+x.count+'</b></button>').join('');
+document.querySelectorAll('[data-io-bar]').forEach(b=>b.onclick=()=>nav(b.dataset.ioBar));
+}
 function renderInstitutionOverview(){
 const staff=ioRead('aipect-hr-staff-v1'),academic=ioRead('aipect-academic-register-v1'),attendance=ioRead('aipect-student-attendance-v1'),campus=ioRead('aipect-campus-partner-network-v1'),finance=ioRead('aipect-finance-fees-v1')+ioRead('aipect-procurement-inventory-v1');
 const total=ioModules.reduce((n,m)=>n+ioModuleCount(m),0)+data.length+courses.length+staff+academic+attendance+campus+finance;
@@ -2069,6 +2109,7 @@ $('institutionOverviewStatus').innerHTML=[
 ['Live integrations','Not connected unless separately implemented']
 ].map(([a,b])=>'<div class="event"><span class="eventIcon">◉</span><div><b>'+esc(a)+'</b><small>'+esc(b)+'</small></div></div>').join('');
 document.querySelectorAll('[data-io-page]').forEach(b=>b.onclick=()=>nav(b.dataset.ioPage));
+renderExecutiveSignals();
 }
 function renderOverview(){renderInstitutionOverview();const count=s=>data.filter(x=>x.status===s).length;$('mTotal').textContent=data.length;$('mPending').textContent=count('Pending')+count('Review');$('mAccepted').textContent=count('Accepted');$('mCourses').textContent=courses.length;const statuses=['Pending','Review','Accepted','Rejected'];const total=data.length,acceptedCount=count('Accepted'),acceptedPct=total?Math.round(acceptedCount/total*100):0;$('spectrumMeters').innerHTML=statuses.map(s=>{const n=count(s),pct=total?n/total:0,filled=Math.round(pct*18);return '<div class="spectrumMeter '+s.toLowerCase()+'"><label>'+s.toUpperCase()+'</label><span class="meterSegments">'+Array.from({length:18},(_,i)=>'<i class="'+(i<filled?'on':'')+'"></i>').join('')+'</span><output>'+n+'</output></div>'}).join('');$('matrixTotal').textContent=total+' RECORDS';$('recordMatrix').innerHTML=data.slice(0,48).map(x=>'<i class="matrixCell '+String(x.status||'').toLowerCase()+'" title="'+esc(x.status||'Unknown')+'"></i>').join('')||'<span class="muted" style="font-size:9px">NO RECORDS</span>';$('acceptGauge').style.setProperty('--gauge',acceptedPct+'%');$('acceptGaugeValue').textContent=acceptedPct+'%';$('acceptGaugeCount').textContent=acceptedCount+' / '+total;$('pipelineTotal').textContent=data.length;$('pipeline').innerHTML=statuses.map(s=>{const n=count(s),pct=data.length?Math.round(n/data.length*100):0;return '<button type="button" class="pipelineStage stage-'+s.toLowerCase()+'" data-pipeline-status="'+s+'"><span class="pipelineStageTop"><span class="pipelineStageName"><i></i>'+s.toUpperCase()+'</span><b>'+n+'</b></span><span class="pipelineTrack"><i style="width:'+pct+'%"></i></span><span class="pipelineStageBottom"><small>'+pct+'% OF APPLICANTS</small><small>VIEW RECORDS ↗</small></span></button>'}).join('');$('pipeline').querySelectorAll('[data-pipeline-status]').forEach(b=>b.onclick=()=>{nav('admissions');$('filter').value=b.dataset.pipelineStatus;renderRows()});$('recentRows').innerHTML=data.slice(0,5).map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.course)+'</td><td>'+esc(x.email)+'</td><td>'+tag(x.status)+'</td><td>'+esc(x.created)+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No records yet.</td></tr>';const recent=data.slice(0,4);$('activity').innerHTML=recent.map(x=>'<div class="event"><span class="eventIcon">＋</span><div><b>'+esc(x.name)+' · '+esc(x.status)+'</b><small>'+esc(x.course)+' · '+esc(x.created)+'</small></div></div>').join('')||'<p class="muted">No recent activity.</p>'}
 function renderCourses(){$('courseCards').innerHTML=courses.map((c,i)=>'<article class="course"><span class="eyebrow">PROGRAMME '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(c.title)+'</h3><p>'+esc(c.desc||'Programme details to be added.')+'</p><div class="muted" style="font-size:10px">◷ '+esc(c.duration)+' · '+esc(c.mode)+'</div><span class="tag">CATALOGUE</span> <button class="btn" style="float:right" data-course-delete="'+i+'">Remove</button></article>').join('');document.querySelectorAll('[data-course-delete]').forEach(b=>b.onclick=()=>{if(confirm('Remove this course from the local catalogue?')){courses.splice(+b.dataset.courseDelete,1);saveCourses();renderAll()}})}
