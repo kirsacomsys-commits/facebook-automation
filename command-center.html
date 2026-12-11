@@ -135,7 +135,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <button class="active" data-page="overview"><span>◈</span> Overview</button>
 <button data-page="admissions"><span>▤</span> Admissions & students</button>
 <button data-page="calendar"><span>▦</span> Interview calendar</button>
-<button data-page="courses"><span>▣</span> Courses</button>
+<button data-page="courses"><span>▣</span> Courses</button><button data-page="academic"><span>⌗</span> Academic management</button>
 <button data-page="institution"><span>⌘</span> Institutional setup</button>
 <button data-page="hr"><span>♙</span> HR & staff</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
@@ -217,6 +217,13 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="calendarToolbar panel"><div class="actions"><button class="btn" id="calendarPrev" aria-label="Previous month">←</button><button class="btn" id="calendarNext" aria-label="Next month">→</button><h2 id="calendarMonth" style="margin:0 10px;font-size:15px"></h2></div><div class="calendarLegend"><span><i class="scheduledDot"></i> Scheduled</span><span><i class="completedDot"></i> Completed</span><span><i class="cancelledDot"></i> Cancelled</span></div></div>
 <div class="calendarLayout"><section class="panel"><div class="calendarGrid" id="calendarGrid"></div></section><aside class="panel calendarDayPanel"><div class="panelHead"><h2 id="calendarDayTitle">Selected day</h2><span class="tag" id="calendarDayCount">0 APPOINTMENTS</span></div><div id="calendarDayList"></div></aside></div>
 <div class="panel calendarSummary"><div class="panelHead"><h2>Monthly appointment summary</h2><span class="tag">CURRENT VIEW</span></div><div class="calendarStats" id="calendarStats"></div></div>
+</section>
+<section class="page" id="page-academic">
+<div class="heading"><div><div class="eyebrow">Academic operations / 07</div><h1>Academic Management</h1><p class="sub">Maintain programme outlines, curriculum subjects, trainer assignments and class schedules.</p></div><div class="actions"><button class="btn" id="academicExport">↓ Export academic CSV</button><button class="btn primary" id="academicAdd">＋ Add academic record</button></div></div>
+<div class="notice">LOCAL ACADEMIC REGISTER · Stored in this browser only. Timetable entries are planning records; attendance, LMS delivery and student enrolment are not connected.</div>
+<div class="grid"><div class="metric"><div class="metricTop">PROGRAMMES</div><strong id="acMetricPrograms">0</strong><span class="trend">Distinct programme titles</span></div><div class="metric"><div class="metricTop">SUBJECTS</div><strong id="acMetricSubjects">0</strong><span class="trend">Curriculum entries</span></div><div class="metric"><div class="metricTop">TRAINER ASSIGNMENTS</div><strong id="acMetricTrainers">0</strong><span class="trend">Named trainer allocations</span></div><div class="metric"><div class="metricTop">SCHEDULED CLASSES</div><strong id="acMetricSchedules">0</strong><span class="trend">Active timetable entries</span></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Curriculum & teaching plan</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Each record represents one subject within a programme.</p></div><div class="tools"><input class="control search" id="acSearch" type="search" placeholder="Search programme, subject, trainer…"><select class="control" id="acStatus"><option value="all">All statuses</option><option>Draft</option><option>Approved</option><option>Active</option><option>Archived</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Programme</th><th>Subject / module</th><th>Code</th><th>Trainer</th><th>Campus</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead><tbody id="academicRows"></tbody></table></div><div class="footnote" id="academicCount">0 records</div></div>
+<div class="panel" style="margin-top:16px"><div class="panelHead"><h2>Academic workflow</h2><span class="tag">RECORD STATUS</span></div><div class="grid"><div class="metric"><div class="metricTop">1 · DESIGN</div><strong>Draft</strong><span class="trend">Prepare programme and subject outline</span></div><div class="metric"><div class="metricTop">2 · REVIEW</div><strong>Approved</strong><span class="trend">Record academic approval decision</span></div><div class="metric"><div class="metricTop">3 · DELIVERY</div><strong>Active</strong><span class="trend">Ready for timetable planning</span></div></div></div>
 </section>
 <section class="page" id="page-hr">
 <div class="heading"><div><div class="eyebrow">People operations / 06</div><h1>HR & Staff Management</h1><p class="sub">Maintain staff, trainers and assessors, connected to institutional departments, positions and campuses.</p></div><div class="actions"><button class="btn" id="hrExport">↓ Export staff CSV</button><button class="btn primary" id="hrAdd">＋ Add staff member</button></div></div>
@@ -491,7 +498,38 @@ function hrRender(){
 }
 $('hrAdd').onclick=()=>hrOpenForm();$('hrExport').onclick=hrExport;$('hrSearch').addEventListener('input',hrRender);$('hrCategoryFilter').addEventListener('change',hrRender);$('hrStatusFilter').addEventListener('change',hrRender);
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender()}
+
+const AC_KEY='aipect-academic-register-v1';
+let academicRecords=[];try{const v=JSON.parse(localStorage.getItem(AC_KEY)||'[]');academicRecords=Array.isArray(v)?v:[]}catch(e){academicRecords=[]}
+function acSave(){localStorage.setItem(AC_KEY,JSON.stringify(academicRecords))}
+function acRender(){
+ const q=($('acSearch')?.value||'').trim().toLowerCase(),status=$('acStatus')?.value||'all';
+ const rows=academicRecords.filter(x=>(status==='all'||x.status===status)&&[x.programme,x.subject,x.code,x.trainer,x.campus,x.schedule].join(' ').toLowerCase().includes(q));
+ $('academicRows').innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.programme)+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.trainer||'—')+'</td><td>'+esc(x.campus||'—')+'</td><td>'+esc(x.schedule||'—')+'</td><td>'+tag(x.status)+'</td><td><button class="btn small" data-ac-edit="'+esc(x.id)+'">Edit</button> <button class="btn small" data-ac-delete="'+esc(x.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">No academic records match this view. Add a programme subject to begin.</td></tr>';
+ $('academicCount').textContent=rows.length+' of '+academicRecords.length+' records';
+ $('acMetricPrograms').textContent=new Set(academicRecords.map(x=>x.programme.trim().toLowerCase()).filter(Boolean)).size;
+ $('acMetricSubjects').textContent=academicRecords.length;$('acMetricTrainers').textContent=academicRecords.filter(x=>x.trainer).length;$('acMetricSchedules').textContent=academicRecords.filter(x=>x.schedule&&x.status==='Active').length;
+ $('academicRows').querySelectorAll('[data-ac-edit]').forEach(b=>b.onclick=()=>acForm(b.dataset.acEdit));
+ $('academicRows').querySelectorAll('[data-ac-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this academic record?')){academicRecords=academicRecords.filter(x=>x.id!==b.dataset.acDelete);acSave();acRender()}});
+}
+function acForm(id){
+ const old=academicRecords.find(x=>x.id===id)||{};const ask=(label,value)=>{const v=prompt(label,value||'');return v===null?null:v.trim()};
+ const programme=ask('Programme / course title',old.programme||'AIPECT Certified AI Automation Course');if(programme===null)return;
+ const subject=ask('Subject / module title',old.subject);if(subject===null||!subject)return;
+ const code=ask('Subject code',old.code);if(code===null)return;
+ const trainer=ask('Assigned trainer (optional)',old.trainer);if(trainer===null)return;
+ const campus=ask('Campus (optional)',old.campus);if(campus===null)return;
+ const schedule=ask('Class schedule (e.g. Mon/Wed 10:00–12:00)',old.schedule);if(schedule===null)return;
+ const status=ask('Status: Draft, Approved, Active or Archived',old.status||'Draft');if(status===null)return;
+ if(!['Draft','Approved','Active','Archived'].includes(status)){alert('Use Draft, Approved, Active or Archived.');return}
+ if(academicRecords.some(x=>x.id!==id&&x.code.toLowerCase()===code.toLowerCase())){alert('That subject code already exists.');return}
+ const record={id:id||'AC-'+Date.now(),programme,subject,code,trainer,campus,schedule,status,updatedAt:new Date().toISOString()};
+ if(id)academicRecords=academicRecords.map(x=>x.id===id?record:x);else academicRecords.unshift(record);acSave();acRender();
+}
+$('academicAdd').onclick=()=>acForm();$('acSearch').addEventListener('input',acRender);$('acStatus').addEventListener('change',acRender);
+$('academicExport').onclick=()=>{const cols=['programme','subject','code','trainer','campus','schedule','status'];const csv=[cols.join(','),...academicRecords.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-academic-register.csv';a.click();URL.revokeObjectURL(a.href)};
+
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
