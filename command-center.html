@@ -230,7 +230,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
  <div id="activityTimeline" class="activityTimeline" aria-live="polite"></div>
  <div class="hudChartFoot"><span>DATES <b id="timelineDays">0</b></span><span>MEASURE <b>APPLICATIONS CREATED</b></span></div>
 </section>
-<div class="panel" style="margin-top:16px"><h2>Data handling</h2><p class="muted">This prototype stores applicant records in local browser storage and attached files in this browser IndexedDB. Clearing browser data, using another device, or switching browsers will not carry these records over. Before real institutional use, connect a secure server-side database, authentication, role-based permissions, backups and audit logging.</p><button class="btn" id="exportBottom">Export all records</button></div>
+<section class="panel hudChart" style="margin-top:16px"><div class="panelHead"><div><div class="eyebrow">ASSESSMENT INTELLIGENCE / 04</div><h2>Interview evaluation tracker</h2></div><span class="hudChartMark">◎</span></div><div class="grid" style="margin-top:12px"><div class="metric"><div class="metricTop">EVALUATED APPLICANTS</div><strong id="evalCount">0</strong><span class="trend">Saved assessments</span></div><div class="metric"><div class="metricTop">AVERAGE SCORE</div><strong id="evalAverage">—</strong><span class="trend">Out of 25 points</span></div><div class="metric"><div class="metricTop">RECOMMENDED</div><strong id="evalRecommended">0</strong><span class="trend">Recommend / strongly recommend</span></div><div class="metric"><div class="metricTop">HOLD / NOT RECOMMENDED</div><strong id="evalHold">0</strong><span class="trend">Further review required</span></div></div><div id="evaluationTracker" style="overflow-x:auto;margin-top:14px"><p class="muted">No evaluations saved yet.</p></div><div class="actions" style="margin-top:12px"><button class="btn" type="button" id="exportEvaluations">Export evaluation CSV</button></div><p class="muted" style="font-size:10px;margin-top:8px">Assessment data is calculated from evaluations stored in this browser only.</p></section><div class="panel" style="margin-top:16px"><h2>Data handling</h2><p class="muted">This prototype stores applicant records in local browser storage and attached files in this browser IndexedDB. Clearing browser data, using another device, or switching browsers will not carry these records over. Before real institutional use, connect a secure server-side database, authentication, role-based permissions, backups and audit logging.</p><button class="btn" id="exportBottom">Export all records</button></div>
 </section>
 <p class="footnote">EduVerse powered by AIPECT International (Pvt.) Ltd. · AIPECT INTERNATIONAL</p>
 </div>
@@ -439,6 +439,15 @@ function renderOverview(){const count=s=>data.filter(x=>x.status===s).length;$('
 function renderCourses(){$('courseCards').innerHTML=courses.map((c,i)=>'<article class="course"><span class="eyebrow">PROGRAMME '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(c.title)+'</h3><p>'+esc(c.desc||'Programme details to be added.')+'</p><div class="muted" style="font-size:10px">◷ '+esc(c.duration)+' · '+esc(c.mode)+'</div><span class="tag">CATALOGUE</span> <button class="btn" style="float:right" data-course-delete="'+i+'">Remove</button></article>').join('');document.querySelectorAll('[data-course-delete]').forEach(b=>b.onclick=()=>{if(confirm('Remove this course from the local catalogue?')){courses.splice(+b.dataset.courseDelete,1);saveCourses();renderAll()}})}
 $('newCourse').onclick=()=>$('courseModal').classList.add('open');
 $('courseForm').onsubmit=e=>{e.preventDefault();courses.push({title:$('courseName').value.trim(),duration:$('courseDuration').value.trim(),mode:$('courseMode').value,desc:$('courseDesc').value.trim()});saveCourses();$('courseModal').classList.remove('open');e.target.reset();renderAll()};
+function renderEvaluationInsights(){
+ const evaluated=data.filter(x=>x.evaluation);
+ const average=evaluated.length?evaluated.reduce((sum,x)=>sum+Number(x.evaluation.total||0),0)/evaluated.length:0;
+ const recommended=evaluated.filter(x=>['Recommend','Strongly recommend'].includes(x.evaluation.recommendation)).length;
+ const hold=evaluated.filter(x=>['Hold for review','Not recommend'].includes(x.evaluation.recommendation)).length;
+ $('evalCount').textContent=evaluated.length;$('evalAverage').textContent=evaluated.length?average.toFixed(1)+' / 25':'—';$('evalRecommended').textContent=recommended;$('evalHold').textContent=hold;
+ $('evaluationTracker').innerHTML=evaluated.length?'<table><thead><tr><th>Applicant</th><th>Course</th><th>Score</th><th>Recommendation</th><th>Reviewer</th><th>Action</th></tr></thead><tbody>'+evaluated.slice().sort((a,b)=>String(b.evaluation.updatedAt||'').localeCompare(String(a.evaluation.updatedAt||''))).map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.id)+'</small></td><td>'+esc(x.course||'—')+'</td><td>'+esc(x.evaluation.total??'—')+'/25 · '+esc(x.evaluation.percentage??'—')+'%</td><td>'+esc(x.evaluation.recommendation||'—')+'</td><td>'+esc(x.evaluation.reviewer||'—')+'</td><td><button type="button" class="btn" data-evaluation-profile="'+esc(x.id)+'">Open profile</button></td></tr>').join('')+'</tbody></table>':'<div class="hudChartEmpty">NO INTERVIEW EVALUATIONS RECORDED</div>';
+ document.querySelectorAll('[data-evaluation-profile]').forEach(b=>b.onclick=()=>{nav('admissions');openProfile(b.dataset.evaluationProfile)});
+}
 function renderInsights(){
  const accepted=data.filter(x=>x.status==='Accepted').length;
  $('conversion').textContent=data.length?Math.round(accepted/data.length*100)+'%':'0%';
@@ -454,6 +463,7 @@ function renderInsights(){
  const dateCounts={};data.forEach(x=>{const d=String(x.created||'').slice(0,10);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(d))dateCounts[d]=(dateCounts[d]||0)+1});
  const days=Object.keys(dateCounts).sort().slice(-7),maxDay=Math.max(1,...days.map(d=>dateCounts[d]));
  $('timelineDays').textContent=days.length;
+ renderEvaluationInsights();
  $('activityTimeline').innerHTML=days.length?days.map(d=>{const n=dateCounts[d],height=Math.max(3,Math.round(n/maxDay*100));return '<div class="timelineDay"><div class="timelineBarArea"><i class="timelineBar" style="height:'+height+'%" title="'+n+' applications"></i></div><label><b>'+n+'</b>'+d.slice(5)+'</label></div>'}).join(''):'<div class="timelineEmpty">NO VALID APPLICATION DATES AVAILABLE</div>';
 }
 let calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -485,6 +495,13 @@ $('calendarNext').onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYea
 $('calendarToday').onclick=()=>{calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);calendarSelected=localDateKey(new Date());renderCalendar()};
 $('calendarGrid').addEventListener('click',e=>{const cell=e.target.closest('[data-calendar-day]');if(!cell)return;calendarSelected=cell.dataset.calendarDay;const d=new Date(calendarSelected+'T12:00:00');if(d.getMonth()!==calendarCursor.getMonth())calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()});
 $('calendarDayList').addEventListener('click',e=>{const b=e.target.closest('[data-calendar-applicant]');if(b)openProfile(b.dataset.calendarApplicant)});
+$('exportEvaluations').onclick=()=>{
+ const rows=[['Applicant ID','Applicant','Course','Reviewer','Communication','Subject knowledge','Motivation','Problem solving','Course readiness','Total / 25','Percentage','Recommendation','Strengths','Areas for improvement','Evaluated at']];
+ data.filter(x=>x.evaluation).forEach(x=>{const e=x.evaluation,sc=e.scores||{};rows.push([x.id,x.name,x.course,e.reviewer,sc.communication,sc.knowledge,sc.motivation,sc.problem,sc.readiness,e.total,e.percentage,e.recommendation,e.strengths,e.concerns,e.updatedAt])});
+ if(rows.length===1){alert('There are no saved evaluations to export.');return}
+ const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(13,10));
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aipect-interview-evaluations.csv';a.click();URL.revokeObjectURL(url);
+};
 function renderAll(){renderOverview();renderRows();renderCourses();renderInsights();renderCalendar();renderAlerts()}
 async function renderAlerts(){
  const list=$('alertList'),count=$('alertCount');if(!list||!count)return;
