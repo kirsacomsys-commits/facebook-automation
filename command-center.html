@@ -98,6 +98,15 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 @media(max-width:850px){.hudControlGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.hudControlHead{align-items:flex-start;flex-direction:column}.hudControlGrid{grid-template-columns:1fr}.hudControlFoot{align-items:flex-start;flex-direction:column}}
 
+
+/* Command palette */
+.commandLaunch{font:10px ui-monospace,monospace;letter-spacing:.08em}.commandLaunch kbd{margin-left:6px;color:var(--cyan);font-size:9px}
+.commandDialog{width:min(650px,100%);padding:20px;border-color:#55e7ed75;background:linear-gradient(145deg,#0b1d2e,#071321);box-shadow:0 0 0 1px #55e7ed12,0 25px 90px #000c}
+.commandHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.commandHeader h2{margin:5px 0 0;font-size:18px}.commandHint,.commandGroupLabel,.commandFooter{font:9px ui-monospace,monospace;letter-spacing:.1em;color:#78a4b9}
+.commandSearch{width:100%;padding:14px 15px;border:1px solid #55e7ed66;border-radius:8px;background:#061321;color:#e8faff;outline:none;font:13px ui-monospace,monospace;box-shadow:inset 0 0 18px #55e7ed0b}.commandSearch:focus{border-color:#55e7ed;box-shadow:0 0 0 3px #55e7ed18}
+.commandGroupLabel{margin:17px 0 8px}.commandResults{display:grid;gap:5px;max-height:min(48vh,360px);overflow:auto}.commandItem{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;border:1px solid #55e7ed20;border-radius:7px;background:#0a1a29;color:#cde8f3;cursor:pointer}.commandItem:hover,.commandItem:focus{outline:none;border-color:#55e7ed9a;background:#10283a}.commandItem b{display:block;font-size:11px}.commandItem small{display:block;color:#789bad;font-size:9px;margin-top:4px}.commandItem kbd{font:9px ui-monospace,monospace;color:var(--cyan);white-space:nowrap}.commandEmpty{padding:18px;text-align:center;color:#789bad;font:10px ui-monospace,monospace}.commandFooter{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #55e7ed20}
+@media(max-width:560px){.commandLaunch kbd{display:none}.commandHint{display:none}.commandFooter{font-size:8px}.commandDialog{padding:15px}}
+
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -114,7 +123,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="sideFoot"><span class="status">● LOCAL WORKSPACE</span><p>Applicant records, history and documents are stored in this browser only. This is a prototype, not a secure multi-user production system.</p><a href="index.html" style="color:var(--cyan)">← Back to website</a></div>
 </aside>
 <main class="main">
-<header class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn mobileMenu" id="menuToggle">☰</button><span class="crumb">AIPECT INTERNATIONAL / <b id="crumb">OVERVIEW</b></span></div><div class="topright"><span class="pill">● Prototype mode</span><div class="avatar">A</div></div></header>
+<header class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn mobileMenu" id="menuToggle">☰</button><span class="crumb">AIPECT INTERNATIONAL / <b id="crumb">OVERVIEW</b></span></div><div class="topright"><button class="btn ghost commandLaunch" id="commandLaunch" type="button">⌘ COMMAND <kbd>CTRL K</kbd></button><span class="pill">● Prototype mode</span><div class="avatar">A</div></div></header>
 <div class="hudTelemetry"><span><i class="hudPulse"></i> SYSTEM <b>ONLINE</b></span><span>WORKSPACE <b>LOCAL</b></span><span>DATABASE <b>BROWSER STORAGE</b></span><span>SYNC <b>DISABLED</b></span><span>LOCAL TIME <b id="hudClock">--:--:--</b></span><span>DATE <b id="hudDate">----</b></span><button class="btn ghost" id="hudToggle" style="padding:4px 8px;font:9px ui-monospace,monospace">HUD: ON</button></div><div class="hudScan"></div>
 <div class="content">
 <section class="page active" id="page-overview">
@@ -219,6 +228,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 </div><div class="actions" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Save applicant</button></div></form></div>
 <div class="modal" id="profileModal"><div class="dialog profileDialog"><div class="dialogHead"><div><div class="eyebrow">Applicant record</div><h2 id="profileTitle">Applicant profile</h2></div><button type="button" class="close" data-close>×</button></div><div id="profileContent"></div></div></div>
 <div class="modal" id="courseModal"><form class="dialog" id="courseForm"><div class="dialogHead"><h2>Add course</h2><button type="button" class="close" data-close>×</button></div><div class="formGrid"><label class="field full">Course title<input id="courseName" required maxlength="100"></label><label class="field">Duration<input id="courseDuration" required maxlength="50" placeholder="6 months"></label><label class="field">Delivery<select id="courseMode"><option>Online</option><option>On-site</option><option>Hybrid</option></select></label><label class="field full">Short description<input id="courseDesc" maxlength="180" placeholder="What students will learn"></label></div><div class="actions" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save course</button></div></form></div>
+<div class="modal" id="commandModal" role="dialog" aria-modal="true" aria-labelledby="commandTitle"><div class="dialog commandDialog"><div class="commandHeader"><div><div class="eyebrow">AIPECT SYSTEM / QUICK EXECUTION</div><h2 id="commandTitle">Command interface</h2></div><span class="commandHint">ESC TO CLOSE</span></div><input id="commandSearch" class="commandSearch" type="search" autocomplete="off" placeholder="Search commands or actions…"><div class="commandGroupLabel">AVAILABLE COMMANDS</div><div id="commandResults" class="commandResults"></div><div class="commandFooter"><span>↑ ↓ Navigate by typing · ENTER to execute</span><span>CTRL + K</span></div></div></div>
 <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 <script>
 const STORE='aipect-command-center-v1';
@@ -241,6 +251,29 @@ function saveCourses(){localStorage.setItem(STORE+'-courses',JSON.stringify(cour
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tag(s){return '<span class="tag '+s.toLowerCase()+'">'+esc(s)+'</span>'}
+
+const commandModal=$('commandModal'),commandSearch=$('commandSearch'),commandResults=$('commandResults');
+const commandList=[
+ {id:'add',title:'Add new applicant',detail:'Open the applicant registration form',keys:'CTRL + N'},
+ {id:'admissions',title:'Open admissions directory',detail:'View, search and manage applicant records',keys:'A'},
+ {id:'pending',title:'Show pending applications',detail:'Filter the directory to Pending status',keys:'P'},
+ {id:'review',title:'Show applications under review',detail:'Filter the directory to Review status',keys:'R'},
+ {id:'accepted',title:'Show accepted applications',detail:'Filter the directory to Accepted status',keys:'✓'},
+ {id:'courses',title:'Open course catalogue',detail:'Manage courses and programme details',keys:'C'},
+ {id:'insights',title:'Open insights & exports',detail:'View charts and applicant analytics',keys:'I'},
+ {id:'export',title:'Export applicant CSV',detail:'Download records stored in this browser',keys:'CTRL + SHIFT + E'},
+ {id:'overview',title:'Return to command overview',detail:'Open the main dashboard',keys:'O'}
+];
+function renderCommandResults(query=''){const q=query.trim().toLowerCase();const found=commandList.filter(x=>(x.title+' '+x.detail+' '+x.id).toLowerCase().includes(q));commandResults.innerHTML=found.length?found.map(x=>'<button type="button" class="commandItem" data-command="'+x.id+'"><span><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></span><kbd>'+esc(x.keys)+'</kbd></button>').join(''):'<div class="commandEmpty">NO MATCHING COMMANDS</div>'}
+function openCommand(){commandModal.classList.add('open');commandSearch.value='';renderCommandResults();setTimeout(()=>commandSearch.focus(),0)}
+function closeCommand(){commandModal.classList.remove('open')}
+function runCommand(id){closeCommand();if(id==='add'){openApplicant();return}if(id==='export'){csv();return}if(id==='overview'){nav('overview');return}if(id==='courses'){nav('courses');return}if(id==='insights'){nav('insights');return}nav('admissions');if(id==='pending'||id==='review'||id==='accepted'){$('filter').value=({pending:'Pending',review:'Review',accepted:'Accepted'})[id];$('search').value='';renderRows()}else if(id==='admissions'){$('filter').value='all';$('search').value='';renderRows()}}
+$('commandLaunch').onclick=openCommand;
+commandSearch.addEventListener('input',()=>renderCommandResults(commandSearch.value));
+commandResults.addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(b)runCommand(b.dataset.command)});
+commandModal.addEventListener('click',e=>{if(e.target===commandModal)closeCommand()});
+document.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();openCommand();return}if((e.ctrlKey||e.metaKey)&&key==='n'){e.preventDefault();openApplicant();return}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&key==='e'){e.preventDefault();csv();return}if(e.key==='Escape'&&commandModal.classList.contains('open')){closeCommand();return}if(commandModal.classList.contains('open')&&e.key==='Enter'){const first=commandResults.querySelector('[data-command]');if(first)runCommand(first.dataset.command)}});
+
 function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
