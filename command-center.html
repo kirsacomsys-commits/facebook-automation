@@ -115,6 +115,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 .commandGroupLabel{margin:17px 0 8px}.commandResults{display:grid;gap:5px;max-height:min(48vh,360px);overflow:auto}.commandItem{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;border:1px solid #55e7ed20;border-radius:7px;background:#0a1a29;color:#cde8f3;cursor:pointer}.commandItem:hover,.commandItem:focus{outline:none;border-color:#55e7ed9a;background:#10283a}.commandItem b{display:block;font-size:11px}.commandItem small{display:block;color:#789bad;font-size:9px;margin-top:4px}.commandItem kbd{font:9px ui-monospace,monospace;color:var(--cyan);white-space:nowrap}.commandEmpty{padding:18px;text-align:center;color:#789bad;font:10px ui-monospace,monospace}.commandFooter{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #55e7ed20}
 @media(max-width:560px){.commandLaunch kbd{display:none}.commandHint{display:none}.commandFooter{font-size:8px}.commandDialog{padding:15px}}
 
+.calendarToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:13px}.calendarLegend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font:9px ui-monospace,monospace}.calendarLegend span{display:flex;align-items:center;gap:6px}.calendarLegend i,.calendarEventDot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--cyan);box-shadow:0 0 8px currentColor}.calendarLegend .completedDot{background:#65e6a6}.calendarLegend .cancelledDot{background:#f17caa}.calendarLayout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}.calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendarWeekday{text-align:center;color:var(--muted);font:9px ui-monospace,monospace;padding:8px 0}.calendarCell{min-height:82px;border:1px solid var(--line);border-radius:7px;background:#071827;padding:7px;text-align:left;color:var(--ink);cursor:pointer;min-width:0}.calendarCell:hover,.calendarCell.selected{border-color:var(--cyan);box-shadow:inset 0 0 18px #55e7ed12}.calendarCell.outside{opacity:.35}.calendarCell.today .calendarDayNumber{color:var(--cyan);text-decoration:underline}.calendarDayNumber{font:11px ui-monospace,monospace}.calendarCellEvents{display:flex;gap:4px;flex-wrap:wrap;margin-top:9px}.calendarCellEvents .calendarEventDot{width:6px;height:6px}.calendarCellEvents small{font:8px ui-monospace,monospace;color:var(--muted)}.calendarDayPanel{min-width:0}.calendarAppointment{padding:11px 0;border-bottom:1px solid var(--line)}.calendarAppointment:last-child{border-bottom:0}.calendarAppointment b{display:block;font-size:11px}.calendarAppointment small{display:block;color:var(--muted);font-size:9px;margin-top:5px;overflow-wrap:anywhere}.calendarAppointment button{margin-top:8px}.calendarEmpty{padding:20px 8px;text-align:center;color:var(--muted);font-size:10px}.calendarStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.calendarStat{padding:12px;border:1px solid var(--line);border-radius:7px}.calendarStat small{display:block;color:var(--muted);font:9px ui-monospace,monospace}.calendarStat b{display:block;font-size:22px;margin-top:7px;color:var(--cyan)}.calendarSummary{margin-top:14px;padding:14px}@media(max-width:850px){.calendarLayout{grid-template-columns:1fr}}@media(max-width:560px){.calendarCell{min-height:62px;padding:5px}.calendarCellEvents small{display:none}.calendarGrid{gap:3px}.calendarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.calendarWeekday{font-size:8px}}
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -124,6 +125,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div><div class="sideLabel">WORKSPACE</div><div class="nav">
 <button class="active" data-page="overview"><span>◈</span> Overview</button>
 <button data-page="admissions"><span>▤</span> Admissions & students</button>
+<button data-page="calendar"><span>▦</span> Interview calendar</button>
 <button data-page="courses"><span>▣</span> Courses</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
 </div></div>
@@ -198,6 +200,12 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <section class="page" id="page-admissions">
 <div class="heading"><div><div class="eyebrow">Student lifecycle / 02</div><h1>Admissions & students</h1><p class="sub">Create, review, search and update applicant records.</p><p class="sub" style="margin-top:8px;color:var(--cyan)">To open a profile: locate an applicant below and select <b>Open profile</b> in the Actions column.</p></div><button class="btn primary" id="addAdmission">＋ Add applicant</button></div>
 <div class="panel tablePanel" style="margin-top:0"><div class="panelHead"><h2>Applicant directory</h2><div class="tools"><button class="btn" id="importCsv">↑ Import CSV</button><input class="control search" id="search" placeholder="Search name, email or phone…"><select class="control" id="filter"><option value="all">All statuses</option><option>Pending</option><option>Review</option><option>Accepted</option><option>Rejected</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Applicant</th><th>Course</th><th>Email / phone</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="allRows"></tbody></table></div><div class="footnote" id="recordCount"></div></div>
+</section>
+<section class="page" id="page-calendar">
+<div class="heading"><div><div class="eyebrow">Admissions operations / 03</div><h1>Interview calendar</h1><p class="sub">Monthly appointment overview and daily interview schedule.</p></div><button class="btn primary" id="calendarToday">Today</button></div>
+<div class="calendarToolbar panel"><div class="actions"><button class="btn" id="calendarPrev" aria-label="Previous month">←</button><button class="btn" id="calendarNext" aria-label="Next month">→</button><h2 id="calendarMonth" style="margin:0 10px;font-size:15px"></h2></div><div class="calendarLegend"><span><i class="scheduledDot"></i> Scheduled</span><span><i class="completedDot"></i> Completed</span><span><i class="cancelledDot"></i> Cancelled</span></div></div>
+<div class="calendarLayout"><section class="panel"><div class="calendarGrid" id="calendarGrid"></div></section><aside class="panel calendarDayPanel"><div class="panelHead"><h2 id="calendarDayTitle">Selected day</h2><span class="tag" id="calendarDayCount">0 APPOINTMENTS</span></div><div id="calendarDayList"></div></aside></div>
+<div class="panel calendarSummary"><div class="panelHead"><h2>Monthly appointment summary</h2><span class="tag">CURRENT VIEW</span></div><div class="calendarStats" id="calendarStats"></div></div>
 </section>
 <section class="page" id="page-courses">
 <div class="heading"><div><div class="eyebrow">Learning operations / 03</div><h1>Course catalogue</h1><p class="sub">Manage the visible programme catalogue for this prototype.</p></div><button class="btn primary" id="newCourse">＋ Add course</button></div>
@@ -282,7 +290,7 @@ commandResults.addEventListener('click',e=>{const b=e.target.closest('[data-comm
 commandModal.addEventListener('click',e=>{if(e.target===commandModal)closeCommand()});
 document.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();openCommand();return}if((e.ctrlKey||e.metaKey)&&key==='n'){e.preventDefault();openApplicant();return}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&key==='e'){e.preventDefault();csv();return}if(e.key==='Escape'&&commandModal.classList.contains('open')){closeCommand();return}if(commandModal.classList.contains('open')&&e.key==='Enter'){const first=commandResults.querySelector('[data-command]');if(first)runCommand(first.dataset.command)}});
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights()}
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
@@ -405,7 +413,36 @@ function renderInsights(){
  $('timelineDays').textContent=days.length;
  $('activityTimeline').innerHTML=days.length?days.map(d=>{const n=dateCounts[d],height=Math.max(3,Math.round(n/maxDay*100));return '<div class="timelineDay"><div class="timelineBarArea"><i class="timelineBar" style="height:'+height+'%" title="'+n+' applications"></i></div><label><b>'+n+'</b>'+d.slice(5)+'</label></div>'}).join(''):'<div class="timelineEmpty">NO VALID APPLICATION DATES AVAILABLE</div>';
 }
-function renderAll(){renderOverview();renderRows();renderCourses();renderInsights();renderAlerts()}
+let calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let calendarSelected=localDateKey(new Date());
+function localDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function calendarAppointments(){return data.filter(x=>x.interview?.at&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(x.interview.at))}
+function renderCalendar(){
+ const grid=$('calendarGrid');if(!grid)return;
+ const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,start=new Date(year,month,1-offset),appointments=calendarAppointments();
+ $('calendarMonth').textContent=calendarCursor.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const byDay={};appointments.forEach(x=>{const key=x.interview.at.slice(0,10);(byDay[key] ||= []).push(x)});
+ const weekdays=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+ let html=weekdays.map(d=>'<div class="calendarWeekday">'+d+'</div>').join('');
+ for(let n=0;n<42;n++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+n),key=localDateKey(d),items=byDay[key]||[];
+  html+='<button type="button" class="calendarCell'+(d.getMonth()!==month?' outside':'')+(key===calendarSelected?' selected':'')+(key===localDateKey(new Date())?' today':'')+'" data-calendar-day="'+key+'"><span class="calendarDayNumber">'+d.getDate()+'</span><span class="calendarCellEvents">'+items.slice(0,4).map(x=>'<i class="calendarEventDot" style="background:'+(x.interview.status==='Completed'?'#65e6a6':x.interview.status==='Cancelled'?'#f17caa':'var(--cyan)')+'"></i>').join('')+(items.length>4?'<small>+'+(items.length-4)+'</small>':'')+'</span></button>';
+ }
+ grid.innerHTML=html;
+ const selectedItems=(byDay[calendarSelected]||[]).sort((a,b)=>a.interview.at.localeCompare(b.interview.at));
+ $('calendarDayTitle').textContent=new Date(calendarSelected+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+ $('calendarDayCount').textContent=selectedItems.length+' APPOINTMENT'+(selectedItems.length===1?'':'S');
+ $('calendarDayList').innerHTML=selectedItems.length?selectedItems.map(x=>'<div class="calendarAppointment"><b>'+esc(x.name)+'</b><small>'+esc(new Date(x.interview.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+' · '+esc(x.interview.mode||'On-site')+' · '+esc(x.interview.status)+'</small><small>'+esc(x.course||'Course not specified')+(x.interview.location?' · '+esc(x.interview.location):'')+'</small><button class="btn" type="button" data-calendar-applicant="'+esc(x.id)+'">Open applicant</button></div>').join(''):'<div class="calendarEmpty">No appointments scheduled for this date.</div>';
+ const monthItems=appointments.filter(x=>{const d=new Date(x.interview.at);return d.getFullYear()===year&&d.getMonth()===month});
+ const counts=[monthItems.length,monthItems.filter(x=>x.interview.status==='Scheduled').length,monthItems.filter(x=>x.interview.status==='Completed').length,monthItems.filter(x=>x.interview.status==='Cancelled').length];
+ $('calendarStats').innerHTML=counts.map((v,i)=>'<div class="calendarStat"><small>'+['TOTAL APPOINTMENTS','SCHEDULED','COMPLETED','CANCELLED'][i]+'</small><b>'+v+'</b></div>').join('');
+}
+$('calendarPrev').onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar()};
+$('calendarNext').onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()};
+$('calendarToday').onclick=()=>{calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);calendarSelected=localDateKey(new Date());renderCalendar()};
+$('calendarGrid').addEventListener('click',e=>{const cell=e.target.closest('[data-calendar-day]');if(!cell)return;calendarSelected=cell.dataset.calendarDay;const d=new Date(calendarSelected+'T12:00:00');if(d.getMonth()!==calendarCursor.getMonth())calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()});
+$('calendarDayList').addEventListener('click',e=>{const b=e.target.closest('[data-calendar-applicant]');if(b)openProfile(b.dataset.calendarApplicant)});
+function renderAll(){renderOverview();renderRows();renderCourses();renderInsights();renderCalendar();renderAlerts()}
 async function renderAlerts(){
  const list=$('alertList'),count=$('alertCount');if(!list||!count)return;
  const today=new Date().toISOString().slice(0,10),alerts=[];
