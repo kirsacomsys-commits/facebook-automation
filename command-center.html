@@ -12,6 +12,25 @@
 
 /* AIPECT HUD layer */
 .hudFrame{position:relative;isolation:isolate}.hudFrame:before{content:"";position:fixed;inset:10px;pointer-events:none;border:1px solid #55e7ed24;border-radius:12px;z-index:30;box-shadow:inset 0 0 35px #55e7ed08}.hudFrame:after{content:"";position:fixed;left:10px;right:10px;top:0;height:2px;pointer-events:none;z-index:31;background:linear-gradient(90deg,transparent,var(--cyan),#7198ff,transparent);opacity:.7;animation:hudSweep 8s linear infinite}.hudTelemetry{display:flex;align-items:center;gap:15px;padding:8px 34px;border-bottom:1px solid #55e7ed26;background:linear-gradient(90deg,#0a1c2acc,#102b40aa);color:#8eb5ca;font:9px/1.3 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;overflow:auto;white-space:nowrap}.hudTelemetry span{display:inline-flex;align-items:center;gap:6px}.hudTelemetry b{color:var(--cyan);font-weight:700}.hudPulse{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);display:inline-block;animation:hudPulse 1.8s ease-in-out infinite}.hudCorner{position:fixed;width:18px;height:18px;border-color:#55e7ed99;border-style:solid;pointer-events:none;z-index:32;opacity:.65}.hudCorner.tl{top:13px;left:13px;border-width:1px 0 0 1px}.hudCorner.tr{top:13px;right:13px;border-width:1px 1px 0 0}.hudCorner.bl{bottom:13px;left:13px;border-width:0 0 1px 1px}.hudCorner.br{bottom:13px;right:13px;border-width:0 1px 1px 0}.hudRail{position:fixed;bottom:0;left:250px;right:0;z-index:8;display:flex;justify-content:space-between;gap:12px;padding:6px 18px;background:#061522ef;border-top:1px solid #55e7ed35;color:#83a9bf;font:9px ui-monospace,monospace;letter-spacing:.1em}.hudRail b{color:var(--cyan)}.hudScan{height:1px;background:linear-gradient(90deg,transparent,#55e7ed77,transparent);position:relative;overflow:hidden}.hudScan:after{content:"";position:absolute;top:0;bottom:0;width:18%;background:linear-gradient(90deg,transparent,#55e7ed,transparent);animation:hudScan 5s linear infinite}@keyframes hudSweep{0%{transform:translateX(-30%);opacity:.2}50%{opacity:.9}100%{transform:translateX(30%);opacity:.2}}@keyframes hudPulse{50%{opacity:.35;box-shadow:0 0 2px var(--green)}}@keyframes hudScan{from{left:-20%}to{left:110%}}body.hud-off .hudFrame:before,body.hud-off .hudFrame:after,body.hud-off .hudCorner,body.hud-off .hudScan{display:none}body.hud-off .hudTelemetry,body.hud-off .hudRail{opacity:.55}@media(max-width:700px){.hudFrame:before{inset:5px}.hudTelemetry{padding:7px 14px;gap:10px}.hudRail{left:0;font-size:8px}.content{padding-bottom:75px}}@media(prefers-reduced-motion:reduce){.hudFrame:after,.hudPulse,.hudScan:after{animation:none}}
+
+/* Reference-inspired original HUD instruments */
+.hudInstrument{display:flex;align-items:center;gap:18px;min-height:112px;padding:10px 18px;margin:-5px 0 22px;border:1px solid #55e7ed42;border-radius:13px;background:linear-gradient(105deg,#0b2234eF,#0b1a2be8 62%,#102d43);position:relative;overflow:hidden;box-shadow:inset 0 0 28px #55e7ed0b,0 0 18px #55e7ed08}
+.hudInstrument:before,.hudInstrument:after{content:"";position:absolute;width:17px;height:17px;border-color:var(--cyan);border-style:solid;opacity:.75;pointer-events:none}
+.hudInstrument:before{left:5px;top:5px;border-width:1px 0 0 1px}.hudInstrument:after{right:5px;bottom:5px;border-width:0 1px 1px 0}
+.hudRadar{width:92px;height:92px;flex:0 0 92px;filter:drop-shadow(0 0 7px #55e7ed35)}
+.hudRadar svg{width:100%;height:100%;overflow:visible;animation:radarRotate 18s linear infinite;transform-origin:50% 50%}
+.radarBlip{filter:drop-shadow(0 0 4px #70e2ad);animation:blip 2.4s ease-in-out infinite}.radarBlip.delay{animation-delay:1.2s}
+.hudInstrumentCopy{display:grid;gap:5px;min-width:160px}.hudInstrumentCopy .eyebrow{font-size:8px}.hudInstrumentCopy strong{font-size:15px;letter-spacing:.03em}.hudInstrumentCopy>span:last-child{font:9px ui-monospace,monospace;color:var(--muted)}.hudInstrumentCopy b{color:var(--green)}
+.hudReadouts{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap;font:9px ui-monospace,monospace;color:#8eafc4;letter-spacing:.08em}.hudReadouts span{display:grid;gap:5px}.hudReadouts b{color:var(--cyan);font-weight:600}
+.metric{position:relative;overflow:hidden;box-shadow:inset 0 0 22px #55e7ed08,0 0 0 1px #55e7ed05}
+.metric:before{content:"";position:absolute;inset:5px auto auto 5px;width:10px;height:10px;border-left:1px solid #55e7ed88;border-top:1px solid #55e7ed88;pointer-events:none}
+.metric:after{content:"";position:absolute;inset:auto 5px 5px auto;width:10px;height:10px;border-right:1px solid #55e7ed66;border-bottom:1px solid #55e7ed66;pointer-events:none}
+.panel{position:relative}.panelHead{border-bottom:1px solid #55e7ed1c;padding-bottom:12px}
+.profileStat{position:relative;overflow:hidden}.profileStat:after{content:"";position:absolute;left:0;bottom:0;width:38%;height:1px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:.6}
+@keyframes radarRotate{to{transform:rotate(360deg)}}@keyframes blip{50%{opacity:.25;transform:scale(.72)}}
+body.hud-off .hudInstrument{display:none}
+@media(max-width:700px){.hudInstrument{gap:10px;padding:9px;min-height:90px}.hudRadar{width:70px;height:70px;flex-basis:70px}.hudReadouts{display:none}.hudInstrumentCopy strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.hudRadar svg,.radarBlip{animation:none}}
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -33,6 +52,25 @@
 <div class="content">
 <section class="page active" id="page-overview">
 <div class="heading"><div><div class="eyebrow">Institution intelligence / 01</div><h1>Command overview</h1><p class="sub">A live view of the records stored in this browser workspace.</p></div><div class="actions"><button class="btn" id="exportTop">↓ Export CSV</button><button class="btn primary" id="addTop">＋ New applicant</button></div></div>
+<div class="hudInstrument" aria-label="Decorative radar visualization">
+  <div class="hudRadar" aria-hidden="true">
+    <svg viewBox="0 0 120 120" role="img">
+      <defs><linearGradient id="radarSweep" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#55e7ed" stop-opacity="0"/><stop offset="1" stop-color="#55e7ed" stop-opacity=".48"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="49" fill="none" stroke="#55e7ed" stroke-opacity=".48"/>
+      <circle cx="60" cy="60" r="35" fill="none" stroke="#55e7ed" stroke-opacity=".28" stroke-dasharray="2 4"/>
+      <circle cx="60" cy="60" r="21" fill="none" stroke="#55e7ed" stroke-opacity=".25"/>
+      <path d="M60 7V113M7 60H113M23 23L97 97M97 23L23 97" stroke="#55e7ed" stroke-opacity=".18" stroke-width=".7"/>
+      <path d="M60 60L60 11A49 49 0 0 1 103 35Z" fill="url(#radarSweep)"/>
+      <path d="M60 60L60 11" stroke="#55e7ed" stroke-width="1.4"/>
+      <circle cx="60" cy="60" r="3" fill="#55e7ed"/>
+      <circle cx="82" cy="39" r="2.5" fill="#70e2ad" class="radarBlip"/>
+      <circle cx="38" cy="73" r="2" fill="#55e7ed" class="radarBlip delay"/>
+      <g stroke="#55e7ed" stroke-opacity=".8"><path d="M60 4v5M60 111v5M4 60h5M111 60h5"/></g>
+    </svg>
+  </div>
+  <div class="hudInstrumentCopy"><span class="eyebrow">TACTICAL DISPLAY / 01</span><strong>Admissions radar</strong><span>Visual interface active <b>●</b></span></div>
+  <div class="hudReadouts"><span>SECTOR <b>360°</b></span><span>SWEEP <b>CONTINUOUS</b></span><span>DATA MODE <b>LOCAL</b></span></div>
+</div>
 <div class="notice"><b>Prototype data notice:</b> Sample records are labelled. New records remain on this device and browser; they are not sent to a server.</div>
 <div class="grid">
 <div class="metric"><div class="metricTop">TOTAL APPLICANTS <span class="metricIcon">▤</span></div><strong id="mTotal">0</strong><span class="trend">All stored records</span></div>
