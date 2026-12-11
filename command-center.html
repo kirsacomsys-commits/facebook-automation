@@ -84,6 +84,10 @@ body.hud-off .profileHud{display:none}
 @media(max-width:950px){.hudSpectrum{grid-template-columns:1fr 1fr}.acceptancePanel{grid-column:1/-1}.acceptGauge{width:90px;height:90px}}
 @media(max-width:560px){.hudSpectrum{grid-template-columns:1fr}.acceptancePanel{grid-column:auto}.spectrumPanel{padding:12px}.meterSegments{gap:2px}}
 body.hud-off .hudSpectrum{display:none}
+
+/* Application activity timeline */
+.activityTimeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;min-height:145px;align-items:end;padding:14px 4px 2px}.timelineDay{display:grid;grid-template-rows:100px auto;gap:8px;min-width:0;text-align:center}.timelineBarArea{height:100px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #2a5267;background:repeating-linear-gradient(to top,transparent 0,transparent 24px,#2b526522 25px)}.timelineBar{width:min(26px,65%);min-height:2px;background:linear-gradient(180deg,#f278c2,#d93691 58%,#1bbdd5);border:1px solid #f18acb66;box-shadow:0 0 10px #e83c9a22;position:relative}.timelineBar:before{content:"";position:absolute;left:-3px;right:-3px;top:0;height:2px;background:#a9f7ff;box-shadow:0 0 8px #55e7ed}.timelineDay label{font:8px ui-monospace,monospace;color:#91abc3;white-space:nowrap}.timelineDay label b{display:block;color:#55e7ed;font-size:10px;margin-bottom:2px}.timelineEmpty{grid-column:1/-1;align-self:center;text-align:center;color:#7798ad;font:9px ui-monospace,monospace;padding:24px}
+@media(max-width:520px){.activityTimeline{gap:4px}.timelineDay label{font-size:7px}.timelineBar{width:70%}}
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -174,6 +178,11 @@ body.hud-off .hudSpectrum{display:none}
  <section class="panel hudChart"><div class="panelHead"><div><div class="eyebrow">LIVE DISTRIBUTION / 01</div><h2>Admissions by status</h2></div><span class="hudChartMark">◉</span></div><div id="statusChart" class="hudBars" aria-live="polite"></div><div class="hudChartFoot"><span>RECORDS <b id="statusChartTotal">0</b></span><span>SOURCE <b>LOCAL APPLICANTS</b></span></div></section>
  <section class="panel hudChart"><div class="panelHead"><div><div class="eyebrow">PROGRAMME INTELLIGENCE / 02</div><h2>Course demand</h2></div><span class="hudChartMark">⌖</span></div><div id="courseChart" class="hudCourseBars" aria-live="polite"></div><div class="hudChartFoot"><span>COURSES <b id="courseChartTotal">0</b></span><span>RANKING <b>BY APPLICANTS</b></span></div></section>
 </div>
+<section class="panel hudChart timelinePanel" style="margin-top:16px">
+ <div class="panelHead"><div><div class="eyebrow">INTAKE TELEMETRY / 03</div><h2>Application activity timeline</h2></div><span class="hudChartMark">⌁</span></div>
+ <div id="activityTimeline" class="activityTimeline" aria-live="polite"></div>
+ <div class="hudChartFoot"><span>DATES <b id="timelineDays">0</b></span><span>MEASURE <b>APPLICATIONS CREATED</b></span></div>
+</section>
 <div class="panel" style="margin-top:16px"><h2>Data handling</h2><p class="muted">This prototype stores applicant records in local browser storage and attached files in this browser IndexedDB. Clearing browser data, using another device, or switching browsers will not carry these records over. Before real institutional use, connect a secure server-side database, authentication, role-based permissions, backups and audit logging.</p><button class="btn" id="exportBottom">Export all records</button></div>
 </section>
 <p class="footnote">EduVerse powered by AIPECT International (Pvt.) Ltd. · AIPECT INTERNATIONAL</p>
@@ -284,6 +293,10 @@ function renderInsights(){
  const courseItems=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6),maxCourse=Math.max(1,...courseItems.map(x=>x[1]));
  $('courseChartTotal').textContent=Object.keys(counts).length;
  $('courseChart').innerHTML=courseItems.length?courseItems.map(([name,value])=>'<div class="hudCourseRow"><div class="hudCourseName" title="'+esc(name)+'">'+esc(name)+'</div><div class="hudCourseTrack"><i style="width:'+Math.round(value/maxCourse*100)+'%"></i></div><b>'+value+'</b></div>').join(''):'<div class="hudChartEmpty">NO COURSE APPLICATIONS RECORDED</div>';
+ const dateCounts={};data.forEach(x=>{const d=String(x.created||'').slice(0,10);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(d))dateCounts[d]=(dateCounts[d]||0)+1});
+ const days=Object.keys(dateCounts).sort().slice(-7),maxDay=Math.max(1,...days.map(d=>dateCounts[d]));
+ $('timelineDays').textContent=days.length;
+ $('activityTimeline').innerHTML=days.length?days.map(d=>{const n=dateCounts[d],height=Math.max(3,Math.round(n/maxDay*100));return '<div class="timelineDay"><div class="timelineBarArea"><i class="timelineBar" style="height:'+height+'%" title="'+n+' applications"></i></div><label><b>'+n+'</b>'+d.slice(5)+'</label></div>'}).join(''):'<div class="timelineEmpty">NO VALID APPLICATION DATES AVAILABLE</div>';
 }
 function renderAll(){renderOverview();renderRows();renderCourses();renderInsights()}
 function parseCSV(text){
