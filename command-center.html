@@ -140,7 +140,8 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <button data-page="network"><span>⌖</span> Campus & partner network</button>
 <button data-page="attendance"><span>◷</span> Student attendance</button>
 <button data-page="finance"><span>＄</span> Finance & fees</button>
-<button data-page="library"><span>▤</span> Library & books</button><button data-page="institution"><span>⌘</span> Institutional setup</button>
+<button data-page="library"><span>▤</span> Library & books</button>
+<button data-page="transport"><span>▰</span> Transport management</button><button data-page="institution"><span>⌘</span> Institutional setup</button>
 <button data-page="hr"><span>♙</span> HR & staff</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
 </div></div>
@@ -236,6 +237,14 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Assessment register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Create exams and add candidate marks against each assessment.</p></div><div class="tools"><input class="control search" id="asSearch" type="search" placeholder="Search exam, programme, assessor…"><select class="control" id="asFilter"><option value="all">All statuses</option><option>Draft</option><option>Scheduled</option><option>Completed</option><option>Archived</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Assessment</th><th>Programme</th><th>Type</th><th>Date</th><th>Marks</th><th>Assessor</th><th>Candidates</th><th>Status</th><th>Actions</th></tr></thead><tbody id="asRows"></tbody></table></div><div class="footnote" id="asCount">0 assessments</div></div>
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Candidate results</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Calculated from marks and pass thresholds defined for each assessment.</p></div><div class="tools"><select class="control" id="asExamSelect"><option value="all">All assessments</option></select><button class="btn" id="asAddResult">＋ Record marks</button></div></div><div class="tableWrap"><table><thead><tr><th>Candidate</th><th>Candidate ID</th><th>Assessment</th><th>Obtained</th><th>Maximum</th><th>Percentage</th><th>Grade</th><th>Outcome</th><th>Action</th></tr></thead><tbody id="asResultRows"></tbody></table></div><div class="footnote" id="asResultCount">0 results</div></div>
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Question bank</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Store question text, topic, type and marks for assessment preparation.</p></div><button class="btn primary" id="asAddQuestion">＋ Add question</button></div><div class="tableWrap"><table><thead><tr><th>Question / prompt</th><th>Topic</th><th>Type</th><th>Marks</th><th>Actions</th></tr></thead><tbody id="asQuestionRows"></tbody></table></div><div class="footnote" id="asQuestionCount">0 questions</div></div>
+</section><section class="page" id="page-transport">
+<div class="heading"><div><div class="eyebrow">Campus operations / 14</div><h1>Transport Management</h1><p class="sub">Maintain fleet records, transport routes, learner assignments and vehicle maintenance schedules.</p></div><div class="actions"><button class="btn" id="trExport">↓ Export CSV</button><button class="btn" id="trAssign">＋ Assign learner</button><button class="btn primary" id="trAddVehicle">＋ Add vehicle</button></div></div>
+<div class="notice">LOCAL TRANSPORT REGISTER · Records are stored in this browser only. GPS tracking, live vehicle locations, route optimization, driver verification, attendance check-in and parent notifications are not connected.</div>
+<div class="grid"><div class="metric"><div class="metricTop">FLEET VEHICLES</div><strong id="trVehicles">0</strong><span class="trend">Registered vehicles</span></div><div class="metric"><div class="metricTop">ACTIVE ROUTES</div><strong id="trRoutes">0</strong><span class="trend">Routes marked active</span></div><div class="metric"><div class="metricTop">LEARNER ASSIGNMENTS</div><strong id="trAssignments">0</strong><span class="trend">Current assignments</span></div><div class="metric"><div class="metricTop">MAINTENANCE DUE</div><strong id="trDue">0</strong><span class="trend">Open / due service records</span></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Vehicle fleet register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Vehicle identity, capacity, driver and operating status.</p></div><div class="tools"><input class="control search" id="trVehicleSearch" type="search" placeholder="Search registration, vehicle, driver…"><select class="control" id="trVehicleFilter"><option value="all">All vehicle statuses</option><option>Active</option><option>Standby</option><option>Under Maintenance</option><option>Retired</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Registration</th><th>Vehicle</th><th>Type</th><th>Capacity</th><th>Driver</th><th>Campus</th><th>Status</th><th>Actions</th></tr></thead><tbody id="trVehicleRows"></tbody></table></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Transport route register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Define route stops, service area, assigned vehicle and operational state.</p></div><button class="btn" id="trAddRoute">＋ Add route</button></div><div class="tableWrap"><table><thead><tr><th>Route code</th><th>Route name</th><th>Start / pickup area</th><th>Destination</th><th>Vehicle</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead><tbody id="trRouteRows"></tbody></table></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Learner transport assignments</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Assign a learner to an available route and maintain pickup information.</p></div><div class="tools"><input class="control search" id="trAssignSearch" type="search" placeholder="Search learner, ID, route…"></div></div><div class="tableWrap"><table><thead><tr><th>Learner</th><th>Student ID</th><th>Route</th><th>Pickup point</th><th>Effective from</th><th>Status</th><th>Actions</th></tr></thead><tbody id="trAssignRows"></tbody></table></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Vehicle maintenance log</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Log service dates, odometer readings, costs and maintenance status.</p></div><button class="btn" id="trAddService">＋ Log maintenance</button></div><div class="tableWrap"><table><thead><tr><th>Vehicle</th><th>Service date</th><th>Next due</th><th>Odometer</th><th>Service / repair</th><th>Cost (PKR)</th><th>Status</th><th>Actions</th></tr></thead><tbody id="trServiceRows"></tbody></table></div></div>
 </section><section class="page" id="page-library">
 <div class="heading"><div><div class="eyebrow">Learning resources / 13</div><h1>Library & Book Management</h1><p class="sub">Manage book inventory, issue and return activity, borrowing history and overdue items.</p></div><div class="actions"><button class="btn" id="lbExport">↓ Export CSV</button><button class="btn" id="lbIssue">↗ Issue book</button><button class="btn primary" id="lbAdd">＋ Add book</button></div></div>
 <div class="notice">LOCAL LIBRARY REGISTER · Inventory and circulation records are stored in this browser only. Barcode/RFID scanning, automated reminders and multi-campus synchronization are not connected.</div>
@@ -823,7 +832,99 @@ function lbIssueForm(){
 $('lbAdd').onclick=()=>lbBookForm();$('lbIssue').onclick=lbIssueForm;$('lbSearch').addEventListener('input',lbRender);$('lbLoanSearch').addEventListener('input',lbRender);$('lbLoanFilter').addEventListener('change',lbRender);
 $('lbExport').onclick=()=>{const cols=['loanId','title','borrower','borrowerId','issueDate','dueDate','returnDate','status'];const csv=[cols.join(','),...lbData.loans.map(l=>cols.map(k=>'"'+String(l[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-library-loans.csv';a.click();URL.revokeObjectURL(a.href)};
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender();if(page==='credentials')crRender();if(page==='network')nwRender();if(page==='attendance')atRender();if(page==='finance')fnRender();if(page==='library')lbRender()}
+
+const TR_KEY='aipect-transport-management-v1';
+let trData={vehicles:[],routes:[],assignments:[],services:[]};try{const v=JSON.parse(localStorage.getItem(TR_KEY)||'{}');trData={vehicles:Array.isArray(v.vehicles)?v.vehicles:[],routes:Array.isArray(v.routes)?v.routes:[],assignments:Array.isArray(v.assignments)?v.assignments:[],services:Array.isArray(v.services)?v.services:[]}}catch(e){}
+function trSave(){localStorage.setItem(TR_KEY,JSON.stringify(trData))}
+function trVehicle(id){return trData.vehicles.find(v=>v.id===id)}
+function trRoute(id){return trData.routes.find(v=>v.id===id)}
+function trAsk(label,value){return asAsk(label,value??'')}
+function trRender(){
+ const vq=($('trVehicleSearch')?.value||'').toLowerCase().trim(),vf=$('trVehicleFilter')?.value||'all',aq=($('trAssignSearch')?.value||'').toLowerCase().trim();
+ const vehicles=trData.vehicles.filter(v=>(vf==='all'||v.status===vf)&&[v.registration,v.makeModel,v.type,v.driver,v.campus].join(' ').toLowerCase().includes(vq));
+ const routes=trData.routes,assignments=trData.assignments,services=trData.services;
+ const today=new Date().toISOString().slice(0,10);
+ $('trVehicles').textContent=trData.vehicles.length;$('trRoutes').textContent=routes.filter(r=>r.status==='Active').length;$('trAssignments').textContent=assignments.filter(a=>a.status==='Active').length;$('trDue').textContent=services.filter(x=>x.status!=='Completed'&&x.nextDue&&x.nextDue<=today).length;
+ $('trVehicleRows').innerHTML=vehicles.length?vehicles.map(v=>'<tr><td>'+esc(v.registration)+'</td><td>'+esc(v.makeModel)+'</td><td>'+esc(v.type)+'</td><td>'+esc(v.capacity)+'</td><td>'+esc(v.driver||'—')+'</td><td>'+esc(v.campus||'—')+'</td><td>'+tag(v.status)+'</td><td><button class="btn small" data-tr-vehicle-edit="'+esc(v.id)+'">Edit</button> <button class="btn small" data-tr-vehicle-delete="'+esc(v.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">No vehicles match this filter.</td></tr>';
+ $('trRouteRows').innerHTML=routes.length?routes.map(r=>'<tr><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.origin)+'</td><td>'+esc(r.destination)+'</td><td>'+esc(trVehicle(r.vehicleId)?.registration||'Unassigned')+'</td><td>'+esc(r.schedule||'—')+'</td><td>'+tag(r.status)+'</td><td><button class="btn small" data-tr-route-edit="'+esc(r.id)+'">Edit</button> <button class="btn small" data-tr-route-delete="'+esc(r.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">No routes registered.</td></tr>';
+ const filtered=assignments.filter(a=>[a.name,a.studentId,a.routeName,a.pickup].join(' ').toLowerCase().includes(aq));
+ $('trAssignRows').innerHTML=filtered.length?filtered.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.studentId)+'</td><td>'+esc(a.routeName)+'</td><td>'+esc(a.pickup)+'</td><td>'+esc(a.startDate)+'</td><td>'+tag(a.status)+'</td><td><button class="btn small" data-tr-assignment-edit="'+esc(a.id)+'">Edit</button> <button class="btn small" data-tr-assignment-delete="'+esc(a.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No learner transport assignments.</td></tr>';
+ $('trServiceRows').innerHTML=services.length?services.slice().sort((a,b)=>(a.nextDue||'').localeCompare(b.nextDue||'')).map(x=>'<tr><td>'+esc(trVehicle(x.vehicleId)?.registration||x.vehicleLabel||'Vehicle removed')+'</td><td>'+esc(x.serviceDate)+'</td><td>'+esc(x.nextDue||'—')+'</td><td>'+esc(x.odometer||'—')+'</td><td>'+esc(x.description)+'</td><td>'+Number(x.cost||0).toLocaleString('en-PK')+'</td><td>'+tag(x.status)+'</td><td><button class="btn small" data-tr-service-edit="'+esc(x.id)+'">Edit</button> <button class="btn small" data-tr-service-delete="'+esc(x.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">No maintenance records logged.</td></tr>';
+ document.querySelectorAll('[data-tr-vehicle-edit]').forEach(b=>b.onclick=()=>trVehicleForm(b.dataset.trVehicleEdit));
+ document.querySelectorAll('[data-tr-vehicle-delete]').forEach(b=>b.onclick=()=>{const id=b.dataset.trVehicleDelete;if(trData.routes.some(r=>r.vehicleId===id)){alert('This vehicle is assigned to a route. Reassign the route before deleting it.');return}if(confirm('Delete this vehicle?')){trData.vehicles=trData.vehicles.filter(v=>v.id!==id);trSave();trRender()}});
+ document.querySelectorAll('[data-tr-route-edit]').forEach(b=>b.onclick=()=>trRouteForm(b.dataset.trRouteEdit));
+ document.querySelectorAll('[data-tr-route-delete]').forEach(b=>b.onclick=()=>{const id=b.dataset.trRouteDelete;if(trData.assignments.some(a=>a.routeId===id)){alert('This route has learner assignments. Reassign or remove them before deleting it.');return}if(confirm('Delete this route?')){trData.routes=trData.routes.filter(r=>r.id!==id);trSave();trRender()}});
+ document.querySelectorAll('[data-tr-assignment-edit]').forEach(b=>b.onclick=()=>trAssignmentForm(b.dataset.trAssignmentEdit));
+ document.querySelectorAll('[data-tr-assignment-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this learner assignment?')){trData.assignments=trData.assignments.filter(a=>a.id!==b.dataset.trAssignmentDelete);trSave();trRender()}});
+ document.querySelectorAll('[data-tr-service-edit]').forEach(b=>b.onclick=()=>trServiceForm(b.dataset.trServiceEdit));
+ document.querySelectorAll('[data-tr-service-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this maintenance record?')){trData.services=trData.services.filter(x=>x.id!==b.dataset.trServiceDelete);trSave();trRender()}});
+}
+function trVehicleForm(id){
+ const o=trVehicle(id)||{},a=trAsk;
+ const registration=a('Vehicle registration number',o.registration);if(registration===null||!registration)return;
+ const makeModel=a('Make / model',o.makeModel);if(makeModel===null||!makeModel)return;
+ const type=a('Vehicle type (Bus / Van / Car / Other)',o.type||'Bus');if(type===null)return;
+ const cap=a('Seating capacity (number)',o.capacity??'');if(cap===null)return;const capacity=Number(cap);if(!Number.isInteger(capacity)||capacity<1){alert('Enter a valid positive whole-number seating capacity.');return}
+ const driver=a('Assigned driver name',o.driver);if(driver===null)return;
+ const campus=a('Campus / operating centre',o.campus);if(campus===null)return;
+ const status=a('Status: Active, Standby, Under Maintenance or Retired',o.status||'Active');if(status===null)return;
+ if(!['Active','Standby','Under Maintenance','Retired'].includes(status)){alert('Invalid vehicle status.');return}
+ if(trData.vehicles.some(v=>v.id!==id&&v.registration.toLowerCase()===registration.toLowerCase())){alert('Vehicle registration already exists.');return}
+ const r={id:id||'VEH-'+Date.now(),registration,makeModel,type,capacity,driver,campus,status};
+ if(id)trData.vehicles=trData.vehicles.map(v=>v.id===id?r:v);else trData.vehicles.unshift(r);trSave();trRender();
+}
+function trRouteForm(id){
+ const o=trRoute(id)||{},a=trAsk;
+ const code=a('Route code',o.code||'RT-'+Date.now());if(code===null||!code)return;
+ const name=a('Route name',o.name);if(name===null||!name)return;
+ const origin=a('Starting point / pickup area',o.origin);if(origin===null||!origin)return;
+ const destination=a('Destination / campus',o.destination);if(destination===null||!destination)return;
+ const vehicleList=trData.vehicles.map(v=>v.registration+' ('+v.id+')').join(', ');
+ const vehicleText=a('Vehicle registration (leave blank for unassigned). Available: '+(vehicleList||'none'),trVehicle(o.vehicleId)?.registration||'');if(vehicleText===null)return;
+ const vehicle=trData.vehicles.find(v=>v.registration.toLowerCase()===vehicleText.toLowerCase());
+ if(vehicleText&&!vehicle){alert('Vehicle registration not found.');return}
+ const schedule=a('Schedule / pickup window',o.schedule);if(schedule===null)return;
+ const status=a('Route status: Active, Draft or Suspended',o.status||'Draft');if(status===null)return;
+ if(!['Active','Draft','Suspended'].includes(status)){alert('Invalid route status.');return}
+ if(trData.routes.some(r=>r.id!==id&&r.code.toLowerCase()===code.toLowerCase())){alert('Route code already exists.');return}
+ const r={id:id||'ROUTE-'+Date.now(),code,name,origin,destination,vehicleId:vehicle?.id||'',schedule,status};
+ if(id)trData.routes=trData.routes.map(x=>x.id===id?r:x);else trData.routes.unshift(r);trSave();trRender();
+}
+function trAssignmentForm(id){
+ if(!trData.routes.length){alert('Create a route before assigning a learner.');return}
+ const o=trData.assignments.find(x=>x.id===id)||{},a=trAsk;
+ const studentId=a('Student ID',o.studentId);if(studentId===null||!studentId)return;
+ const name=a('Learner full name',o.name);if(name===null||!name)return;
+ const routeText=a('Exact route code',o.routeCode||'');if(routeText===null||!routeText)return;
+ const route=trData.routes.find(r=>r.code.toLowerCase()===routeText.toLowerCase());if(!route){alert('Route code not found.');return}
+ const pickup=a('Pickup point',o.pickup);if(pickup===null||!pickup)return;
+ const startDate=a('Effective from (YYYY-MM-DD)',o.startDate||new Date().toISOString().slice(0,10));if(startDate===null||!startDate)return;
+ const status=a('Assignment status: Active, Paused or Ended',o.status||'Active');if(status===null)return;
+ if(!['Active','Paused','Ended'].includes(status)){alert('Invalid assignment status.');return}
+ if(trData.assignments.some(x=>x.id!==id&&x.studentId.toLowerCase()===studentId.toLowerCase()&&x.status==='Active')){alert('This student already has an active transport assignment.');return}
+ const r={id:id||'ASSIGN-'+Date.now(),studentId,name,routeId:route.id,routeCode:route.code,routeName:route.name,pickup,startDate,status};
+ if(id)trData.assignments=trData.assignments.map(x=>x.id===id?r:x);else trData.assignments.unshift(r);trSave();trRender();
+}
+function trServiceForm(id){
+ if(!trData.vehicles.length){alert('Add a vehicle before logging maintenance.');return}
+ const o=trData.services.find(x=>x.id===id)||{},a=trAsk;
+ const reg=a('Vehicle registration',trVehicle(o.vehicleId)?.registration||o.vehicleLabel||'');if(reg===null||!reg)return;
+ const vehicle=trData.vehicles.find(v=>v.registration.toLowerCase()===reg.toLowerCase());if(!vehicle){alert('Vehicle registration not found.');return}
+ const serviceDate=a('Service date (YYYY-MM-DD)',o.serviceDate||new Date().toISOString().slice(0,10));if(serviceDate===null||!serviceDate)return;
+ const nextDue=a('Next service due date (YYYY-MM-DD)',o.nextDue);if(nextDue===null)return;
+ const odometer=a('Odometer reading (km)',o.odometer);if(odometer===null)return;
+ const description=a('Service / repair description',o.description);if(description===null||!description)return;
+ const costText=a('Service cost (PKR)',o.cost??'0');if(costText===null)return;const cost=Number(costText);if(!Number.isFinite(cost)||cost<0){alert('Enter a valid non-negative service cost.');return}
+ const status=a('Status: Planned, In Progress or Completed',o.status||'Planned');if(status===null)return;
+ if(!['Planned','In Progress','Completed'].includes(status)){alert('Invalid maintenance status.');return}
+ const r={id:id||'SERVICE-'+Date.now(),vehicleId:vehicle.id,serviceDate,nextDue,odometer,description,cost,status};
+ if(id)trData.services=trData.services.map(x=>x.id===id?r:x);else trData.services.unshift(r);trSave();trRender();
+}
+$('trAddVehicle').onclick=()=>trVehicleForm();$('trAddRoute').onclick=()=>trRouteForm();$('trAssign').onclick=()=>trAssignmentForm();$('trAddService').onclick=()=>trServiceForm();
+$('trVehicleSearch').addEventListener('input',trRender);$('trVehicleFilter').addEventListener('change',trRender);$('trAssignSearch').addEventListener('input',trRender);
+$('trExport').onclick=()=>{const rows=[...trData.vehicles.map(x=>({recordType:'Vehicle',...x})),...trData.routes.map(x=>({recordType:'Route',...x})),...trData.assignments.map(x=>({recordType:'Assignment',...x})),...trData.services.map(x=>({recordType:'Maintenance',...x}))];const cols=['recordType','id','registration','makeModel','type','capacity','driver','campus','status','code','name','origin','destination','vehicleId','schedule','studentId','routeCode','routeName','pickup','startDate','serviceDate','nextDue','odometer','description','cost'];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-transport-register.csv';a.click();URL.revokeObjectURL(a.href)};
+
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender();if(page==='credentials')crRender();if(page==='network')nwRender();if(page==='attendance')atRender();if(page==='finance')fnRender();if(page==='library')lbRender();if(page==='transport')trRender()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
