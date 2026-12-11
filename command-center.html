@@ -443,6 +443,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <label>Career profile reference<input class="control" id="usiCareer" maxlength="80" placeholder="Existing career profile ID"></label>
 <div class="actions" style="grid-column:1/-1"><button class="btn primary" type="submit" id="usiSave">＋ Save identity profile</button><button class="btn" type="button" id="usiClear">Clear form</button></div>
 </form></div>
+<div class="panel" style="padding:16px;margin-bottom:16px"><div class="panelHead"><div><span class="eyebrow">RECORD RECONCILIATION</span><h2>Student record-matching assistant</h2><p class="muted">Find possible admissions, attendance and assessment records using an exact student-name match, then confirm links manually.</p></div><span class="tag">LOCAL MATCHING</span></div><div class="notice">Matching is a suggestion, not identity verification. Only exact normalised name matches are listed. Programme similarity is shown as supporting context. No source register is edited.</div><div class="formGrid" style="margin:14px 0"><label>Master student profile<select class="control" id="usiMatchProfile"><option value="">Select a student profile</option></select></label><div class="actions" style="align-items:end"><button type="button" class="btn primary" id="usiScanMatches">⌕ Find matching records</button></div></div><div id="usiMatchResults"><div class="empty">Select a student profile and scan to see possible matches.</div></div></div>
 <div class="panel tablePanel"><div class="panelHead"><div><h2>Institutional identity register</h2><p class="muted">Search by name, student reference, programme or linked source reference.</p></div><div class="tools"><input class="control search" id="usiSearch" placeholder="Search identity register…"></div></div><div class="tableWrap"><table><thead><tr><th>Student / master reference</th><th>Programme / campus</th><th>Admissions</th><th>Attendance</th><th>Assessment</th><th>Credentials</th><th>Career</th><th>Actions</th></tr></thead><tbody id="usiRows"></tbody></table></div><div class="footnote" id="usiCount">0 identity profiles</div></div>
 </section><input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 <script>
@@ -1831,9 +1832,42 @@ $('usiTotal').textContent=rows.length;$('usiLinks').textContent=links;$('usiUnli
 const q=($('usiSearch').value||'').toLowerCase(),filtered=rows.filter(r=>[r.name,r.studentRef,r.programme,r.campus,...usiFields().map(k=>r[k])].join(' ').toLowerCase().includes(q));
 $('usiRows').innerHTML=filtered.map(r=>'<tr><td><b>'+esc(r.name)+'</b><small class="muted" style="display:block">'+esc(r.studentRef)+'</small></td><td>'+esc(r.programme||'—')+'<small class="muted" style="display:block">'+esc(r.campus||'')+'</small></td>'+usiFields().map(k=>'<td>'+esc(r[k]||'—')+'</td>').join('')+'<td><button class="btn small" data-usi-edit="'+esc(r.id)+'">Edit</button> <button class="btn small" data-usi-delete="'+esc(r.id)+'">Delete</button></td></tr>').join('')||'<tr><td colspan="8" class="empty">No identity profiles found. Add the first institutional student reference above.</td></tr>';
 $('usiCount').textContent=filtered.length+' of '+rows.length+' identity profiles';
+const profileSelect=$('usiMatchProfile'),selectedProfile=profileSelect.value;
+profileSelect.innerHTML='<option value="">Select a student profile</option>'+rows.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+' · '+esc(r.studentRef)+'</option>').join('');
+profileSelect.value=rows.some(r=>r.id===selectedProfile)?selectedProfile:'';
 document.querySelectorAll('[data-usi-edit]').forEach(b=>b.onclick=()=>{const r=usiRead().find(x=>x.id===b.dataset.usiEdit);if(!r)return;usiEditing=r.id;$('usiName').value=r.name||'';$('usiRef').value=r.studentRef||'';$('usiProgramme').value=r.programme||'';$('usiCampus').value=r.campus||'';$('usiAdmission').value=r.admissionRef||'';$('usiAttendance').value=r.attendanceRef||'';$('usiAssessment').value=r.assessmentRef||'';$('usiCredential').value=r.credentialRef||'';$('usiCareer').value=r.careerRef||'';$('usiSave').textContent='Save changes';$('usiForm').scrollIntoView({behavior:'smooth',block:'center'})});
 document.querySelectorAll('[data-usi-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this identity index entry? Source records in other modules will not be changed.'))return;usiWrite(usiRead().filter(x=>x.id!==b.dataset.usiDelete));usiRender()});
 }
+function usiNormalise(value){return String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ')}
+function usiScanMatches(){
+const profile=usiRead().find(r=>r.id===$('usiMatchProfile').value);
+if(!profile){$('usiMatchResults').innerHTML='<div class="empty">Select a master student profile first.</div>';return}
+const nameKey=usiNormalise(profile.name),programmeKey=usiNormalise(profile.programme);
+if(!nameKey){$('usiMatchResults').innerHTML='<div class="empty">This profile needs a student name before matching.</div>';return}
+const candidates=[];
+const add=(type,field,records,refOf,nameOf,programmeOf,extra)=>records.forEach(row=>{
+const candidateName=nameOf(row),candidateKey=usiNormalise(candidateName);
+if(!candidateKey||candidateKey!==nameKey)return;
+const ref=String(refOf(row)||'').trim();if(!ref)return;
+const candidateProgramme=programmeOf(row)||'',sameProgramme=!!(programmeKey&&usiNormalise(candidateProgramme)===programmeKey);
+candidates.push({type,field,ref,name:candidateName,programme:candidateProgramme,reason:sameProgramme?'Exact name + programme':'Exact name; programme not confirmed',confidence:sameProgramme?'Stronger context':'Name-only match',date:extra?extra(row):''});
+});
+add('Admissions','admissionRef',data,r=>r.id,r=>r.name,r=>r.course,r=>r.created||'');
+add('Attendance','attendanceRef',atData,r=>r.studentId,r=>r.name,r=>r.programme,r=>r.date||'');
+asData.exams.forEach(exam=>add('Assessment','assessmentRef',Array.isArray(exam.results)?exam.results:[],r=>r.candidateId,r=>r.name,()=>exam.programme,()=>exam.title||''));
+const order={Admissions:0,Attendance:1,Assessment:2};candidates.sort((a,b)=>order[a.type]-order[b.type]||a.ref.localeCompare(b.ref));
+if(!candidates.length){$('usiMatchResults').innerHTML='<div class="empty">No exact-name candidates found in the available admissions, attendance or assessment registers.</div>';return}
+$('usiMatchResults').innerHTML='<div class="footnote" style="margin:8px 0 12px">'+candidates.length+' possible match(es). Review each source ID before linking.</div><div class="tableWrap"><table><thead><tr><th>Source</th><th>Record / reference</th><th>Programme / context</th><th>Match basis</th><th>Action</th></tr></thead><tbody>'+candidates.map((c,i)=>'<tr><td>'+c.type+'</td><td><b>'+esc(c.name)+'</b><small class="muted" style="display:block">'+esc(c.ref)+'</small></td><td>'+esc(c.programme||'—')+(c.date?'<small class="muted" style="display:block">'+esc(c.date)+'</small>':'')+'</td><td><b>'+c.confidence+'</b><small class="muted" style="display:block">'+esc(c.reason)+'</small></td><td><button type="button" class="btn small primary" data-usi-link-match="'+i+'">Confirm link</button></td></tr>').join('')+'</tbody></table></div><div class="footnote">No automatic merging. Confirming a link updates only the selected identity profile.</div>';
+document.querySelectorAll('[data-usi-link-match]').forEach(button=>button.onclick=()=>{
+const candidate=candidates[Number(button.dataset.usiLinkMatch)],rows=usiRead(),current=rows.find(r=>r.id===profile.id);if(!current)return;
+const existing=String(current[candidate.field]||'').trim();
+if(existing&&existing!==candidate.ref&&!confirm('This profile already has '+candidate.field+' = '+existing+'. Replace it with '+candidate.ref+'?'))return;
+if(existing===candidate.ref){alert('This source reference is already linked.');return}
+current[candidate.field]=candidate.ref;current.updatedAt=new Date().toISOString();usiWrite(rows);usiRender();$('usiMatchProfile').value=profile.id;usiScanMatches();alert(candidate.type+' reference linked to '+profile.studentRef+'. Source record was not changed.');
+});
+}
+$('usiScanMatches').onclick=usiScanMatches;
+$('usiMatchProfile').addEventListener('change',()=>{$('usiMatchResults').innerHTML='<div class="empty">Profile selected. Choose Find matching records to scan local registers.</div>'});
 $('usiForm').onsubmit=e=>{e.preventDefault();const r={id:usiEditing||('USI-'+Date.now().toString(36).toUpperCase()),name:$('usiName').value.trim(),studentRef:$('usiRef').value.trim(),programme:$('usiProgramme').value.trim(),campus:$('usiCampus').value.trim(),admissionRef:$('usiAdmission').value.trim(),attendanceRef:$('usiAttendance').value.trim(),assessmentRef:$('usiAssessment').value.trim(),credentialRef:$('usiCredential').value.trim(),careerRef:$('usiCareer').value.trim(),updatedAt:new Date().toISOString()};if(!r.name||!r.studentRef)return;const rows=usiRead();if(rows.some(x=>x.studentRef.toLowerCase()===r.studentRef.toLowerCase()&&x.id!==r.id)){alert('This institutional student reference is already registered.');return}const i=rows.findIndex(x=>x.id===r.id);if(i>=0)rows[i]=r;else rows.unshift(r);usiWrite(rows);usiClear();usiRender()};
 $('usiClear').onclick=usiClear;$('usiSearch').oninput=usiRender;
 $('usiExport').onclick=()=>{const rows=usiRead(),cols=['studentRef','name','programme','campus','admissionRef','attendanceRef','assessmentRef','credentialRef','careerRef','updatedAt'],csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join(String.fromCharCode(13,10)),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='aipect-universal-student-identity.csv';a.click();URL.revokeObjectURL(a.href)};
