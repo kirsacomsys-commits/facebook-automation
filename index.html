@@ -141,18 +141,64 @@
         'Learning Goals: '+(d.get('message')||'Not provided')
       ].join('\n');
     }
+    async function submitApplication(destination){
+      if(!admissionForm.reportValidity()) return;
+      const d=new FormData(admissionForm);
+      const status=document.getElementById('formStatus');
+      const submitButton=admissionForm.querySelector('button[type="submit"]');
+      submitButton.disabled=true;
+      submitButton.textContent='Saving your application…';
+      status.textContent='Securely saving your application to AIPECT admissions records…';
+      const payload={
+        full_name:String(d.get('fullName')).trim(),
+        guardian_name:String(d.get('guardianName')||'').trim()||null,
+        email:String(d.get('email')).trim(),
+        phone:String(d.get('phone')).trim(),
+        city:String(d.get('city')).trim(),
+        education:String(d.get('education')||'').trim()||null,
+        study_mode:String(d.get('studyMode')||'Not specified'),
+        message:String(d.get('message')||'').trim()||null,
+        course_name:'AIPECT Certified AI Automation Course',
+        course_duration:'6 Months'
+      };
+      try{
+        const response=await fetch('https://xjjzdofeaypxjhfvaogm.supabase.co/rest/v1/aipect_course_applications',{
+          method:'POST',
+          headers:{
+            'Content-Type':'application/json',
+            'apikey':'sb_publishable_EpwFsZJ_0tX_V1EmEnc-hw_Jca2NvS2',
+            'Authorization':'Bearer sb_publishable_EpwFsZJ_0tX_V1EmEnc-hw_Jca2NvS2',
+            'Prefer':'return=minimal'
+          },
+          body:JSON.stringify(payload)
+        });
+        if(!response.ok){
+          const detail=await response.text();
+          throw new Error('Database returned '+response.status+(detail?' — '+detail.slice(0,180):''));
+        }
+        const message=getApplicationMessage();
+        status.textContent='Application saved successfully. Opening '+(destination==='email'?'your email app.':'WhatsApp. Please press Send in WhatsApp to complete delivery.');
+        if(destination==='email'){
+          const subject='AIPECT AI Automation Course Admission Application';
+          window.location.href='mailto:kirsacomsys@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message);
+        }else{
+          window.open('https://wa.me/923023010521?text='+encodeURIComponent(message),'_blank','noopener');
+        }
+        admissionForm.reset();
+      }catch(error){
+        status.textContent='We could not save your application. Please try again or contact AIPECT directly on WhatsApp: +92 302 3010521. ('+error.message+')';
+      }finally{
+        submitButton.disabled=false;
+        submitButton.textContent='Submit Application via WhatsApp ↗';
+      }
+    }
     admissionForm.addEventListener('submit',function(event){
       event.preventDefault();
-      if(!admissionForm.reportValidity()) return;
-      const message=getApplicationMessage();
-      document.getElementById('formStatus').textContent='Opening WhatsApp with your application. Please review it and press Send to complete submission.';
-      window.open('https://wa.me/923023010521?text='+encodeURIComponent(message),'_blank','noopener');
+      submitApplication('whatsapp');
     });
     emailLink.addEventListener('click',function(event){
-      if(!admissionForm.reportValidity()){event.preventDefault();return;}
       event.preventDefault();
-      const subject='AIPECT AI Automation Course Admission Application';
-      window.location.href='mailto:kirsacomsys@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(getApplicationMessage());
+      submitApplication('email');
     });
   </script>
 </body>
