@@ -141,7 +141,8 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <button data-page="attendance"><span>◷</span> Student attendance</button>
 <button data-page="finance"><span>＄</span> Finance & fees</button>
 <button data-page="library"><span>▤</span> Library & books</button>
-<button data-page="transport"><span>▰</span> Transport management</button><button data-page="institution"><span>⌘</span> Institutional setup</button>
+<button data-page="transport"><span>▰</span> Transport management</button>
+<button data-page="events"><span>✧</span> Events & activities</button><button data-page="institution"><span>⌘</span> Institutional setup</button>
 <button data-page="hr"><span>♙</span> HR & staff</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
 </div></div>
@@ -237,6 +238,12 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Assessment register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Create exams and add candidate marks against each assessment.</p></div><div class="tools"><input class="control search" id="asSearch" type="search" placeholder="Search exam, programme, assessor…"><select class="control" id="asFilter"><option value="all">All statuses</option><option>Draft</option><option>Scheduled</option><option>Completed</option><option>Archived</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Assessment</th><th>Programme</th><th>Type</th><th>Date</th><th>Marks</th><th>Assessor</th><th>Candidates</th><th>Status</th><th>Actions</th></tr></thead><tbody id="asRows"></tbody></table></div><div class="footnote" id="asCount">0 assessments</div></div>
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Candidate results</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Calculated from marks and pass thresholds defined for each assessment.</p></div><div class="tools"><select class="control" id="asExamSelect"><option value="all">All assessments</option></select><button class="btn" id="asAddResult">＋ Record marks</button></div></div><div class="tableWrap"><table><thead><tr><th>Candidate</th><th>Candidate ID</th><th>Assessment</th><th>Obtained</th><th>Maximum</th><th>Percentage</th><th>Grade</th><th>Outcome</th><th>Action</th></tr></thead><tbody id="asResultRows"></tbody></table></div><div class="footnote" id="asResultCount">0 results</div></div>
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Question bank</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Store question text, topic, type and marks for assessment preparation.</p></div><button class="btn primary" id="asAddQuestion">＋ Add question</button></div><div class="tableWrap"><table><thead><tr><th>Question / prompt</th><th>Topic</th><th>Type</th><th>Marks</th><th>Actions</th></tr></thead><tbody id="asQuestionRows"></tbody></table></div><div class="footnote" id="asQuestionCount">0 questions</div></div>
+</section><section class="page" id="page-events">
+<div class="heading"><div><div class="eyebrow">Institutional engagement / 15</div><h1>Events & Activities Management</h1><p class="sub">Plan institutional events, manage approvals, register attendees and track participation.</p></div><div class="actions"><button class="btn" id="evExport">↓ Export CSV</button><button class="btn" id="evRegister">＋ Register participant</button><button class="btn primary" id="evAdd">＋ Create event</button></div></div>
+<div class="notice">LOCAL EVENTS REGISTER · Event, guest and participation records are stored in this browser only. Email/SMS invitations, online ticketing, payment collection and external calendar synchronization are not connected.</div>
+<div class="grid"><div class="metric"><div class="metricTop">TOTAL EVENTS</div><strong id="evTotal">0</strong><span class="trend">All event records</span></div><div class="metric"><div class="metricTop">AWAITING APPROVAL</div><strong id="evPending">0</strong><span class="trend">Approval queue</span></div><div class="metric"><div class="metricTop">APPROVED / ACTIVE</div><strong id="evApproved">0</strong><span class="trend">Approved event plans</span></div><div class="metric"><div class="metricTop">PARTICIPANTS</div><strong id="evParticipants">0</strong><span class="trend">Registered attendees</span></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Event calendar & approval register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Track event dates, venues, coordinators and approval decisions.</p></div><div class="tools"><input class="control search" id="evSearch" type="search" placeholder="Search event, venue, coordinator…"><select class="control" id="evFilter"><option value="all">All event statuses</option><option>Draft</option><option>Pending Approval</option><option>Approved</option><option>Completed</option><option>Cancelled</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Event</th><th>Category</th><th>Date / time</th><th>Venue</th><th>Coordinator</th><th>Capacity</th><th>Registrations</th><th>Status</th><th>Actions</th></tr></thead><tbody id="evRows"></tbody></table></div><div class="footnote" id="evCount">0 events</div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Guest & participant register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Manage attendee registrations, guest roles, approval and attendance outcomes.</p></div><div class="tools"><input class="control search" id="evGuestSearch" type="search" placeholder="Search attendee, organization, event…"><select class="control" id="evGuestFilter"><option value="all">All participation statuses</option><option>Registered</option><option>Approved</option><option>Checked In</option><option>Attended</option><option>Declined</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Participant / guest</th><th>Organization</th><th>Event</th><th>Role</th><th>Contact</th><th>Registration date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="evGuestRows"></tbody></table></div><div class="footnote" id="evGuestCount">0 participants</div></div>
 </section><section class="page" id="page-transport">
 <div class="heading"><div><div class="eyebrow">Campus operations / 14</div><h1>Transport Management</h1><p class="sub">Maintain fleet records, transport routes, learner assignments and vehicle maintenance schedules.</p></div><div class="actions"><button class="btn" id="trExport">↓ Export CSV</button><button class="btn" id="trAssign">＋ Assign learner</button><button class="btn primary" id="trAddVehicle">＋ Add vehicle</button></div></div>
 <div class="notice">LOCAL TRANSPORT REGISTER · Records are stored in this browser only. GPS tracking, live vehicle locations, route optimization, driver verification, attendance check-in and parent notifications are not connected.</div>
@@ -924,7 +931,70 @@ $('trAddVehicle').onclick=()=>trVehicleForm();$('trAddRoute').onclick=()=>trRout
 $('trVehicleSearch').addEventListener('input',trRender);$('trVehicleFilter').addEventListener('change',trRender);$('trAssignSearch').addEventListener('input',trRender);
 $('trExport').onclick=()=>{const rows=[...trData.vehicles.map(x=>({recordType:'Vehicle',...x})),...trData.routes.map(x=>({recordType:'Route',...x})),...trData.assignments.map(x=>({recordType:'Assignment',...x})),...trData.services.map(x=>({recordType:'Maintenance',...x}))];const cols=['recordType','id','registration','makeModel','type','capacity','driver','campus','status','code','name','origin','destination','vehicleId','schedule','studentId','routeCode','routeName','pickup','startDate','serviceDate','nextDue','odometer','description','cost'];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-transport-register.csv';a.click();URL.revokeObjectURL(a.href)};
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender();if(page==='credentials')crRender();if(page==='network')nwRender();if(page==='attendance')atRender();if(page==='finance')fnRender();if(page==='library')lbRender();if(page==='transport')trRender()}
+
+const EV_KEY='aipect-events-activities-v1';
+let evData={events:[],guests:[]};try{const v=JSON.parse(localStorage.getItem(EV_KEY)||'{}');evData={events:Array.isArray(v.events)?v.events:[],guests:Array.isArray(v.guests)?v.guests:[]}}catch(e){}
+function evSave(){localStorage.setItem(EV_KEY,JSON.stringify(evData))}
+function evEvent(id){return evData.events.find(e=>e.id===id)}
+function evCount(id){return evData.guests.filter(g=>g.eventId===id&&g.status!=='Declined').length}
+function evRender(){
+ const q=($('evSearch')?.value||'').toLowerCase().trim(),filter=$('evFilter')?.value||'all',gq=($('evGuestSearch')?.value||'').toLowerCase().trim(),gf=$('evGuestFilter')?.value||'all';
+ const events=evData.events.filter(e=>(filter==='all'||e.status===filter)&&[e.title,e.category,e.venue,e.coordinator,e.description].join(' ').toLowerCase().includes(q));
+ const pending=evData.events.filter(e=>e.status==='Pending Approval').length,approved=evData.events.filter(e=>e.status==='Approved').length;
+ $('evTotal').textContent=evData.events.length;$('evPending').textContent=pending;$('evApproved').textContent=approved;$('evParticipants').textContent=evData.guests.filter(g=>g.status!=='Declined').length;
+ $('evRows').innerHTML=events.length?events.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+esc(e.category)+'</td><td>'+esc(e.date)+(e.time?' · '+esc(e.time):'')+'</td><td>'+esc(e.venue||'—')+'</td><td>'+esc(e.coordinator||'—')+'</td><td>'+esc(e.capacity||'—')+'</td><td>'+evCount(e.id)+'</td><td>'+tag(e.status)+'</td><td><button class="btn small" data-ev-edit="'+esc(e.id)+'">Edit</button> <button class="btn small" data-ev-approve="'+esc(e.id)+'">Approval</button> <button class="btn small" data-ev-delete="'+esc(e.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">No events match these filters.</td></tr>';
+ $('evCount').textContent=events.length+' matching events · '+evData.events.length+' total';
+ const guests=evData.guests.filter(g=>(gf==='all'||g.status===gf)&&[g.name,g.organization,g.eventTitle,g.role,g.contact].join(' ').toLowerCase().includes(gq));
+ $('evGuestRows').innerHTML=guests.length?guests.map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+esc(g.organization||'—')+'</td><td>'+esc(g.eventTitle)+'</td><td>'+esc(g.role)+'</td><td>'+esc(g.contact||'—')+'</td><td>'+esc(g.registeredOn)+'</td><td>'+tag(g.status)+'</td><td><button class="btn small" data-ev-guest-edit="'+esc(g.id)+'">Edit</button> <button class="btn small" data-ev-guest-delete="'+esc(g.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">No participants match these filters.</td></tr>';
+ $('evGuestCount').textContent=guests.length+' matching participants · '+evData.guests.length+' total';
+ $('evRows').querySelectorAll('[data-ev-edit]').forEach(b=>b.onclick=()=>evForm(b.dataset.evEdit));
+ $('evRows').querySelectorAll('[data-ev-approve]').forEach(b=>b.onclick=()=>evApproval(b.dataset.evApprove));
+ $('evRows').querySelectorAll('[data-ev-delete]').forEach(b=>b.onclick=()=>{const id=b.dataset.evDelete;if(evData.guests.some(g=>g.eventId===id)){alert('This event has participant records. Remove or reassign participants before deleting it.');return}if(confirm('Delete this event?')){evData.events=evData.events.filter(e=>e.id!==id);evSave();evRender()}});
+ $('evGuestRows').querySelectorAll('[data-ev-guest-edit]').forEach(b=>b.onclick=()=>evGuestForm(b.dataset.evGuestEdit));
+ $('evGuestRows').querySelectorAll('[data-ev-guest-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this participant registration?')){evData.guests=evData.guests.filter(g=>g.id!==b.dataset.evGuestDelete);evSave();evRender()}});
+}
+function evForm(id){
+ const o=evEvent(id)||{},a=(label,value)=>asAsk(label,value??'');
+ const title=a('Event title',o.title);if(title===null||!title)return;
+ const category=a('Category (Academic / Workshop / Seminar / Conference / Sports / Ceremony / Other)',o.category||'Workshop');if(category===null)return;
+ const date=a('Event date (YYYY-MM-DD)',o.date||'');if(date===null||!date)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Enter date in YYYY-MM-DD format.');return}
+ const time=a('Start time (optional)',o.time);if(time===null)return;
+ const venue=a('Venue / campus',o.venue);if(venue===null)return;
+ const coordinator=a('Event coordinator',o.coordinator);if(coordinator===null)return;
+ const capacityText=a('Maximum participant capacity (0 = unlimited)',o.capacity??'0');if(capacityText===null)return;const capacity=Number(capacityText);if(!Number.isInteger(capacity)||capacity<0){alert('Capacity must be a non-negative whole number.');return}
+ const description=a('Event notes / purpose',o.description);if(description===null)return;
+ const status=a('Status: Draft, Pending Approval, Approved, Completed or Cancelled',o.status||'Draft');if(status===null)return;
+ if(!['Draft','Pending Approval','Approved','Completed','Cancelled'].includes(status)){alert('Invalid event status.');return}
+ const r={id:id||'EVENT-'+Date.now(),title,category,date,time,venue,coordinator,capacity,description,status,updatedAt:new Date().toISOString()};
+ if(id)evData.events=evData.events.map(e=>e.id===id?r:e);else evData.events.unshift(r);evSave();evRender();
+}
+function evApproval(id){
+ const e=evEvent(id);if(!e)return;
+ const decision=asAsk('Approval decision: Pending Approval, Approved, Draft or Cancelled',e.status);if(decision===null)return;
+ if(!['Pending Approval','Approved','Draft','Cancelled'].includes(decision)){alert('Invalid approval decision.');return}
+ const note=asAsk('Approval note / decision rationale',e.approvalNote||'');if(note===null)return;
+ e.status=decision;e.approvalNote=note;e.approvalUpdatedAt=new Date().toISOString();evSave();evRender();
+}
+function evGuestForm(id){
+ if(!evData.events.length){alert('Create an event before registering participants.');return}
+ const o=evData.guests.find(g=>g.id===id)||{},a=(label,value)=>asAsk(label,value??'');
+ const eventCode=a('Exact event title',o.eventTitle||'');if(eventCode===null||!eventCode)return;
+ const e=evData.events.find(x=>x.title.toLowerCase()===eventCode.toLowerCase());if(!e){alert('Event title not found.');return}
+ if(e.capacity>0&&evCount(e.id)>=e.capacity&&(!id||o.eventId!==e.id)){alert('Event capacity has been reached.');return}
+ const name=a('Participant / guest full name',o.name);if(name===null||!name)return;
+ const organization=a('Organization / institution',o.organization);if(organization===null)return;
+ const role=a('Role (Student / Staff / Speaker / Chief Guest / Visitor / Other)',o.role||'Student');if(role===null)return;
+ const contact=a('Contact details (optional)',o.contact);if(contact===null)return;
+ const status=a('Status: Registered, Approved, Checked In, Attended or Declined',o.status||'Registered');if(status===null)return;
+ if(!['Registered','Approved','Checked In','Attended','Declined'].includes(status)){alert('Invalid participation status.');return}
+ const r={id:id||'GUEST-'+Date.now(),eventId:e.id,eventTitle:e.title,name,organization,role,contact,registeredOn:o.registeredOn||new Date().toISOString().slice(0,10),status};
+ if(id)evData.guests=evData.guests.map(g=>g.id===id?r:g);else evData.guests.unshift(r);evSave();evRender();
+}
+$('evAdd').onclick=()=>evForm();$('evRegister').onclick=()=>evGuestForm();
+$('evSearch').addEventListener('input',evRender);$('evFilter').addEventListener('change',evRender);$('evGuestSearch').addEventListener('input',evRender);$('evGuestFilter').addEventListener('change',evRender);
+$('evExport').onclick=()=>{const cols=['recordType','id','eventId','title','eventTitle','category','date','time','venue','coordinator','capacity','status','approvalNote','name','organization','role','contact','registeredOn'];const rows=[...evData.events.map(x=>({recordType:'Event',...x})),...evData.guests.map(x=>({recordType:'Participant',...x}))];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-events-participants.csv';a.click();URL.revokeObjectURL(a.href)};
+
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender();if(page==='credentials')crRender();if(page==='network')nwRender();if(page==='attendance')atRender();if(page==='finance')fnRender();if(page==='library')lbRender();if(page==='transport')trRender();if(page==='events')evRender()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
