@@ -135,7 +135,7 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <button class="active" data-page="overview"><span>◈</span> Overview</button>
 <button data-page="admissions"><span>▤</span> Admissions & students</button>
 <button data-page="calendar"><span>▦</span> Interview calendar</button>
-<button data-page="courses"><span>▣</span> Courses</button><button data-page="academic"><span>⌗</span> Academic management</button>
+<button data-page="courses"><span>▣</span> Courses</button><button data-page="academic"><span>⌗</span> Academic management</button><button data-page="assessment"><span>◉</span> Exams & assessment</button>
 <button data-page="institution"><span>⌘</span> Institutional setup</button>
 <button data-page="hr"><span>♙</span> HR & staff</button>
 <button data-page="insights"><span>⌁</span> Insights & exports</button>
@@ -225,7 +225,14 @@ body.hud-no-motion *,body.hud-no-motion *:before,body.hud-no-motion *:after{anim
 <div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Curriculum & teaching plan</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Each record represents one subject within a programme.</p></div><div class="tools"><input class="control search" id="acSearch" type="search" placeholder="Search programme, subject, trainer…"><select class="control" id="acStatus"><option value="all">All statuses</option><option>Draft</option><option>Approved</option><option>Active</option><option>Archived</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Programme</th><th>Subject / module</th><th>Code</th><th>Trainer</th><th>Campus</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead><tbody id="academicRows"></tbody></table></div><div class="footnote" id="academicCount">0 records</div></div>
 <div class="panel" style="margin-top:16px"><div class="panelHead"><h2>Academic workflow</h2><span class="tag">RECORD STATUS</span></div><div class="grid"><div class="metric"><div class="metricTop">1 · DESIGN</div><strong>Draft</strong><span class="trend">Prepare programme and subject outline</span></div><div class="metric"><div class="metricTop">2 · REVIEW</div><strong>Approved</strong><span class="trend">Record academic approval decision</span></div><div class="metric"><div class="metricTop">3 · DELIVERY</div><strong>Active</strong><span class="trend">Ready for timetable planning</span></div></div></div>
 </section>
-<section class="page" id="page-hr">
+<section class="page" id="page-assessment">
+<div class="heading"><div><div class="eyebrow">Assessment operations / 08</div><h1>Examination & Assessment</h1><p class="sub">Plan examinations, maintain question-bank entries, record candidate marks and review results.</p></div><div class="actions"><button class="btn" id="asExport">↓ Export results CSV</button><button class="btn primary" id="asAddExam">＋ Create assessment</button></div></div>
+<div class="notice">LOCAL ASSESSMENT REGISTER · Records remain in this browser. This module does not conduct secure online exams, verify candidate identity, publish official results or issue accredited certificates.</div>
+<div class="grid"><div class="metric"><div class="metricTop">ASSESSMENTS</div><strong id="asMetricExams">0</strong><span class="trend">Created assessment records</span></div><div class="metric"><div class="metricTop">CANDIDATE RESULTS</div><strong id="asMetricCandidates">0</strong><span class="trend">Marks entries recorded</span></div><div class="metric"><div class="metricTop">PASS RATE</div><strong id="asMetricPass">—</strong><span class="trend">Based on recorded results</span></div><div class="metric"><div class="metricTop">QUESTION BANK</div><strong id="asMetricQuestions">0</strong><span class="trend">Locally stored questions</span></div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Assessment register</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Create exams and add candidate marks against each assessment.</p></div><div class="tools"><input class="control search" id="asSearch" type="search" placeholder="Search exam, programme, assessor…"><select class="control" id="asFilter"><option value="all">All statuses</option><option>Draft</option><option>Scheduled</option><option>Completed</option><option>Archived</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Assessment</th><th>Programme</th><th>Type</th><th>Date</th><th>Marks</th><th>Assessor</th><th>Candidates</th><th>Status</th><th>Actions</th></tr></thead><tbody id="asRows"></tbody></table></div><div class="footnote" id="asCount">0 assessments</div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Candidate results</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Calculated from marks and pass thresholds defined for each assessment.</p></div><div class="tools"><select class="control" id="asExamSelect"><option value="all">All assessments</option></select><button class="btn" id="asAddResult">＋ Record marks</button></div></div><div class="tableWrap"><table><thead><tr><th>Candidate</th><th>Candidate ID</th><th>Assessment</th><th>Obtained</th><th>Maximum</th><th>Percentage</th><th>Grade</th><th>Outcome</th><th>Action</th></tr></thead><tbody id="asResultRows"></tbody></table></div><div class="footnote" id="asResultCount">0 results</div></div>
+<div class="panel tablePanel" style="margin-top:16px"><div class="panelHead"><div><h2>Question bank</h2><p class="muted" style="font-size:10px;margin:5px 0 0">Store question text, topic, type and marks for assessment preparation.</p></div><button class="btn primary" id="asAddQuestion">＋ Add question</button></div><div class="tableWrap"><table><thead><tr><th>Question / prompt</th><th>Topic</th><th>Type</th><th>Marks</th><th>Actions</th></tr></thead><tbody id="asQuestionRows"></tbody></table></div><div class="footnote" id="asQuestionCount">0 questions</div></div>
+</section><section class="page" id="page-hr">
 <div class="heading"><div><div class="eyebrow">People operations / 06</div><h1>HR & Staff Management</h1><p class="sub">Maintain staff, trainers and assessors, connected to institutional departments, positions and campuses.</p></div><div class="actions"><button class="btn" id="hrExport">↓ Export staff CSV</button><button class="btn primary" id="hrAdd">＋ Add staff member</button></div></div>
 <div class="notice">LOCAL HR REGISTER · Records are stored in this browser only. This is not a payroll system, verified personnel file, attendance system or secure multi-user HRMS.</div>
 <div class="grid">
@@ -529,7 +536,69 @@ function acForm(id){
 $('academicAdd').onclick=()=>acForm();$('acSearch').addEventListener('input',acRender);$('acStatus').addEventListener('change',acRender);
 $('academicExport').onclick=()=>{const cols=['programme','subject','code','trainer','campus','schedule','status'];const csv=[cols.join(','),...academicRecords.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-academic-register.csv';a.click();URL.revokeObjectURL(a.href)};
 
-function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender()}
+
+const AS_KEY='aipect-assessment-register-v1';
+let asData=[];try{const v=JSON.parse(localStorage.getItem(AS_KEY)||'null');if(v&&Array.isArray(v.exams))asData=v;else if(Array.isArray(v))asData={exams:v,questions:[]};else asData={exams:[],questions:[]}}catch(e){asData={exams:[],questions:[]}}
+asData.questions=Array.isArray(asData.questions)?asData.questions:[];
+function asSave(){localStorage.setItem(AS_KEY,JSON.stringify(asData))}
+function asAsk(label,value){const v=prompt(label,value??'');return v===null?null:v.trim()}
+function asGrade(p){return p>=80?'A':p>=70?'B':p>=60?'C':p>=50?'D':'F'}
+function asOutcome(p,e){return p>=Number(e.passMarks)?'Pass':'Fail'}
+function asRender(){
+ const q=($('asSearch')?.value||'').toLowerCase().trim(),filter=$('asFilter')?.value||'all';
+ const list=asData.exams.filter(e=>(filter==='all'||e.status===filter)&&[e.title,e.programme,e.type,e.assessor].join(' ').toLowerCase().includes(q));
+ $('asRows').innerHTML=list.length?list.map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+esc(e.programme)+'</td><td>'+esc(e.type)+'</td><td>'+esc(e.date||'—')+'</td><td>'+esc(e.totalMarks)+' / '+esc(e.passMarks)+'</td><td>'+esc(e.assessor||'—')+'</td><td>'+e.results.length+'</td><td>'+tag(e.status)+'</td><td><button class="btn small" data-as-edit="'+esc(e.id)+'">Edit</button> <button class="btn small" data-as-result="'+esc(e.id)+'">＋ Marks</button> <button class="btn small" data-as-delete="'+esc(e.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">No assessments found. Create an assessment to begin.</td></tr>';
+ $('asCount').textContent=list.length+' of '+asData.exams.length+' assessments';
+ const all=asData.exams.flatMap(e=>e.results.map(r=>({e,r}))),passed=all.filter(x=>asOutcome(x.r.percentage,x.e)==='Pass').length;
+ $('asMetricExams').textContent=asData.exams.length;$('asMetricCandidates').textContent=all.length;$('asMetricPass').textContent=all.length?Math.round(passed/all.length*100)+'%':'—';$('asMetricQuestions').textContent=asData.questions.length;
+ const selected=$('asExamSelect').value||'all';$('asExamSelect').innerHTML='<option value="all">All assessments</option>'+asData.exams.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title)+'</option>').join('');$('asExamSelect').value=asData.exams.some(e=>e.id===selected)?selected:'all';
+ const results=asData.exams.filter(e=>$('asExamSelect').value==='all'||e.id===$('asExamSelect').value).flatMap(e=>e.results.map(r=>({e,r})));
+ $('asResultRows').innerHTML=results.length?results.map(({e,r})=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.candidateId||'—')+'</td><td>'+esc(e.title)+'</td><td>'+r.obtained+'</td><td>'+e.totalMarks+'</td><td>'+r.percentage.toFixed(1)+'%</td><td>'+asGrade(r.percentage)+'</td><td>'+tag(asOutcome(r.percentage,e))+'</td><td><button class="btn small" data-as-rdel="'+esc(e.id)+'|'+esc(r.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">No candidate marks recorded for this selection.</td></tr>';
+ $('asResultCount').textContent=results.length+' results';
+ $('asQuestionRows').innerHTML=asData.questions.length?asData.questions.map(x=>'<tr><td>'+esc(x.text)+'</td><td>'+esc(x.topic)+'</td><td>'+esc(x.type)+'</td><td>'+x.marks+'</td><td><button class="btn small" data-as-qdel="'+esc(x.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="5" class="empty">Question bank is empty.</td></tr>';
+ $('asQuestionCount').textContent=asData.questions.length+' questions';
+ $('asRows').querySelectorAll('[data-as-edit]').forEach(b=>b.onclick=()=>asExamForm(b.dataset.asEdit));
+ $('asRows').querySelectorAll('[data-as-result]').forEach(b=>b.onclick=()=>asResultForm(b.dataset.asResult));
+ $('asRows').querySelectorAll('[data-as-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete assessment and its recorded results?')){asData.exams=asData.exams.filter(e=>e.id!==b.dataset.asDelete);asSave();asRender()}});
+ $('asResultRows').querySelectorAll('[data-as-rdel]').forEach(b=>b.onclick=()=>{const [eid,rid]=b.dataset.asRdel.split('|'),e=asData.exams.find(x=>x.id===eid);if(e&&confirm('Delete this candidate result?')){e.results=e.results.filter(x=>x.id!==rid);asSave();asRender()}});
+ $('asQuestionRows').querySelectorAll('[data-as-qdel]').forEach(b=>b.onclick=()=>{if(confirm('Delete this question?')){asData.questions=asData.questions.filter(x=>x.id!==b.dataset.asQdel);asSave();asRender()}});
+}
+function asExamForm(id){
+ const old=asData.exams.find(e=>e.id===id)||{};
+ const title=asAsk('Assessment title',old.title);if(title===null||!title)return;
+ const programme=asAsk('Programme / course',old.programme||'');if(programme===null)return;
+ const type=asAsk('Type: Written, Practical, Oral or Project',old.type||'Written');if(type===null)return;
+ const date=asAsk('Assessment date (YYYY-MM-DD)',old.date||'');if(date===null)return;
+ const total=Number(asAsk('Maximum marks',old.totalMarks||100));if(!Number.isFinite(total)||total<=0){alert('Maximum marks must be greater than zero.');return}
+ const pass=Number(asAsk('Pass marks',old.passMarks||50));if(!Number.isFinite(pass)||pass<0||pass>total){alert('Pass marks must be between zero and maximum marks.');return}
+ const assessor=asAsk('Assessor / examiner',old.assessor||'');if(assessor===null)return;
+ const status=asAsk('Status: Draft, Scheduled, Completed or Archived',old.status||'Draft');if(status===null)return;
+ if(!['Draft','Scheduled','Completed','Archived'].includes(status)){alert('Invalid status.');return}
+ const record={id:id||'EX-'+Date.now(),title,programme,type,date,totalMarks:total,passMarks:pass,assessor,status,results:old.results||[],updatedAt:new Date().toISOString()};
+ if(id)asData.exams=asData.exams.map(e=>e.id===id?record:e);else asData.exams.unshift(record);asSave();asRender();
+}
+function asResultForm(id){
+ const e=asData.exams.find(x=>x.id===id)||asData.exams.find(x=>x.id===$('asExamSelect').value);
+ if(!e){alert('Create or select an assessment first.');return}
+ const name=asAsk('Candidate full name');if(name===null||!name)return;
+ const candidateId=asAsk('Candidate / student ID');if(candidateId===null)return;
+ const raw=asAsk('Marks obtained (maximum '+e.totalMarks+')');if(raw===null)return;
+ const obtained=Number(raw);if(!Number.isFinite(obtained)||obtained<0||obtained>e.totalMarks){alert('Marks must be between zero and '+e.totalMarks+'.');return}
+ if(candidateId&&e.results.some(r=>r.candidateId.toLowerCase()===candidateId.toLowerCase())){alert('This candidate already has a result for this assessment.');return}
+ e.results.push({id:'RS-'+Date.now(),name,candidateId,obtained,percentage:obtained/e.totalMarks*100,recordedAt:new Date().toISOString()});asSave();asRender();
+}
+function asQuestionForm(){
+ const textValue=asAsk('Question / prompt');if(textValue===null||!textValue)return;
+ const topic=asAsk('Topic / subject');if(topic===null)return;
+ const type=asAsk('Type: MCQ, Short answer, Long answer or Practical','MCQ');if(type===null)return;
+ const marks=Number(asAsk('Marks',1));if(!Number.isFinite(marks)||marks<=0){alert('Marks must be greater than zero.');return}
+ asData.questions.unshift({id:'QB-'+Date.now(),text:textValue,topic,type,marks});asSave();asRender();
+}
+$('asAddExam').onclick=()=>asExamForm();$('asAddResult').onclick=()=>asResultForm();$('asAddQuestion').onclick=asQuestionForm;
+$('asSearch').addEventListener('input',asRender);$('asFilter').addEventListener('change',asRender);$('asExamSelect').addEventListener('change',asRender);
+$('asExport').onclick=()=>{const rows=[['Assessment','Programme','Candidate','Candidate ID','Obtained','Maximum','Percentage','Grade','Outcome']];asData.exams.forEach(e=>e.results.forEach(r=>rows.push([e.title,e.programme,r.name,r.candidateId,r.obtained,e.totalMarks,r.percentage.toFixed(1),asGrade(r.percentage),asOutcome(r.percentage,e)])));const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aipect-assessment-results.csv';a.click();URL.revokeObjectURL(a.href)};
+
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page.toUpperCase();$('sidebar').classList.remove('open');if(page==='overview')renderOverview();if(page==='admissions')renderRows();if(page==='courses')renderCourses();if(page==='insights')renderInsights();if(page==='calendar')renderCalendar();if(page==='institution')instRender();if(page==='hr')hrRender();if(page==='academic')acRender();if(page==='assessment')asRender()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
 $('menuToggle').onclick=()=>$('sidebar').classList.toggle('open');
