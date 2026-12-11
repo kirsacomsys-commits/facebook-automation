@@ -42,6 +42,21 @@ body.hud-off .hudInstrument{display:none}
 @media(max-width:520px){.profileHud{gap:9px;padding:9px}.profileReticle{width:42px;height:42px;flex-basis:42px}.profileHudMain small{font-size:7px}.profileHudMain strong{font-size:12px}.profileHudMeta{font-size:7px}.profileHudMeta span{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.profileReticle svg{animation:none}}
 body.hud-off .profileHud{display:none}
+
+/* Analytics HUD charts: values are rendered from actual local applicant records */
+.insightCharts{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+.hudChart{min-width:0;overflow:hidden;background:linear-gradient(145deg,#10283c,#091a2a);border-color:#55e7ed45;box-shadow:inset 0 0 26px #55e7ed08}
+.hudChart .panelHead{margin-bottom:16px}.hudChartMark{font-size:21px;color:var(--cyan);text-shadow:0 0 12px #55e7ed88}
+.hudBars,.hudCourseBars{display:grid;gap:14px;min-height:145px;align-content:start;padding:5px 0}
+.hudBarRow{display:grid;gap:6px}.hudBarLabel{display:flex;justify-content:space-between;gap:10px;font:10px ui-monospace,monospace;color:#a8c3d5}.hudBarLabel b{color:var(--cyan)}.hudBarLabel small{color:#7798ad;font-weight:400}
+.hudBarTrack,.hudCourseTrack{height:7px;border:1px solid #55e7ed35;background:#071522;border-radius:2px;overflow:hidden;position:relative}
+.hudBarTrack i,.hudCourseTrack i{display:block;height:100%;background:linear-gradient(90deg,#258ca7,#55e7ed,#83baff);box-shadow:0 0 10px #55e7ed66;transition:width .45s ease}
+.hudCourseRow{display:grid;grid-template-columns:minmax(80px,1.2fr) minmax(55px,1fr) 18px;align-items:center;gap:9px;font:9px ui-monospace,monospace;color:#9db9cc}
+.hudCourseName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hudCourseRow>b{color:var(--cyan);text-align:right}.hudCourseTrack{height:6px}
+.hudChartFoot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #55e7ed25;font:8px ui-monospace,monospace;color:#7798ad;letter-spacing:.08em}.hudChartFoot b{color:var(--cyan);font-weight:600}
+.hudChartEmpty{display:grid;place-items:center;min-height:130px;border:1px dashed #55e7ed30;color:#7798ad;font:9px ui-monospace,monospace;letter-spacing:.1em}
+@media(max-width:850px){.insightCharts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.hudBarTrack i,.hudCourseTrack i{transition:none}}
 </style>
 </head>
 <body class="hudFrame"><i class="hudCorner tl"></i><i class="hudCorner tr"></i><i class="hudCorner bl"></i><i class="hudCorner br"></i>
@@ -110,6 +125,10 @@ body.hud-off .profileHud{display:none}
 <div class="metric"><div class="metricTop">MOST SELECTED COURSE</div><strong id="topCourse" style="font-size:18px">—</strong><span class="trend">By applicant count</span></div>
 <div class="metric"><div class="metricTop">RECORDS ON DEVICE</div><strong id="localCount">0</strong><span class="trend">Browser local storage</span></div>
 <div class="metric"><div class="metricTop">DATA EXPORT</div><strong style="font-size:19px">CSV</strong><span class="trend">Excel-compatible format</span></div>
+</div>
+<div class="insightCharts">
+ <section class="panel hudChart"><div class="panelHead"><div><div class="eyebrow">LIVE DISTRIBUTION / 01</div><h2>Admissions by status</h2></div><span class="hudChartMark">◉</span></div><div id="statusChart" class="hudBars" aria-live="polite"></div><div class="hudChartFoot"><span>RECORDS <b id="statusChartTotal">0</b></span><span>SOURCE <b>LOCAL APPLICANTS</b></span></div></section>
+ <section class="panel hudChart"><div class="panelHead"><div><div class="eyebrow">PROGRAMME INTELLIGENCE / 02</div><h2>Course demand</h2></div><span class="hudChartMark">⌖</span></div><div id="courseChart" class="hudCourseBars" aria-live="polite"></div><div class="hudChartFoot"><span>COURSES <b id="courseChartTotal">0</b></span><span>RANKING <b>BY APPLICANTS</b></span></div></section>
 </div>
 <div class="panel" style="margin-top:16px"><h2>Data handling</h2><p class="muted">This prototype stores applicant records in local browser storage and attached files in this browser IndexedDB. Clearing browser data, using another device, or switching browsers will not carry these records over. Before real institutional use, connect a secure server-side database, authentication, role-based permissions, backups and audit logging.</p><button class="btn" id="exportBottom">Export all records</button></div>
 </section>
@@ -209,7 +228,19 @@ function renderOverview(){const count=s=>data.filter(x=>x.status===s).length;$('
 function renderCourses(){$('courseCards').innerHTML=courses.map((c,i)=>'<article class="course"><span class="eyebrow">PROGRAMME '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(c.title)+'</h3><p>'+esc(c.desc||'Programme details to be added.')+'</p><div class="muted" style="font-size:10px">◷ '+esc(c.duration)+' · '+esc(c.mode)+'</div><span class="tag">CATALOGUE</span> <button class="btn" style="float:right" data-course-delete="'+i+'">Remove</button></article>').join('');document.querySelectorAll('[data-course-delete]').forEach(b=>b.onclick=()=>{if(confirm('Remove this course from the local catalogue?')){courses.splice(+b.dataset.courseDelete,1);saveCourses();renderAll()}})}
 $('newCourse').onclick=()=>$('courseModal').classList.add('open');
 $('courseForm').onsubmit=e=>{e.preventDefault();courses.push({title:$('courseName').value.trim(),duration:$('courseDuration').value.trim(),mode:$('courseMode').value,desc:$('courseDesc').value.trim()});saveCourses();$('courseModal').classList.remove('open');e.target.reset();renderAll()};
-function renderInsights(){const accepted=data.filter(x=>x.status==='Accepted').length;$('conversion').textContent=data.length?Math.round(accepted/data.length*100)+'%':'0%';const counts={};data.forEach(x=>counts[x.course]=(counts[x.course]||0)+1);$('topCourse').textContent=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'—';$('localCount').textContent=data.length}
+function renderInsights(){
+ const accepted=data.filter(x=>x.status==='Accepted').length;
+ $('conversion').textContent=data.length?Math.round(accepted/data.length*100)+'%':'0%';
+ const counts={};data.forEach(x=>counts[x.course]=(counts[x.course]||0)+1);
+ $('topCourse').textContent=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'—';
+ $('localCount').textContent=data.length;
+ const statuses=['Pending','Review','Accepted','Rejected'],statusCounts=statuses.map(status=>({label:status,value:data.filter(x=>x.status===status).length}));
+ $('statusChartTotal').textContent=data.length;
+ $('statusChart').innerHTML=statusCounts.map(item=>{const pct=data.length?Math.round(item.value/data.length*100):0;return '<div class="hudBarRow"><div class="hudBarLabel"><span>'+esc(item.label)+'</span><b>'+item.value+' <small>'+pct+'%</small></b></div><div class="hudBarTrack"><i style="width:'+pct+'%"></i></div></div>'}).join('');
+ const courseItems=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6),maxCourse=Math.max(1,...courseItems.map(x=>x[1]));
+ $('courseChartTotal').textContent=Object.keys(counts).length;
+ $('courseChart').innerHTML=courseItems.length?courseItems.map(([name,value])=>'<div class="hudCourseRow"><div class="hudCourseName" title="'+esc(name)+'">'+esc(name)+'</div><div class="hudCourseTrack"><i style="width:'+Math.round(value/maxCourse*100)+'%"></i></div><b>'+value+'</b></div>').join(''):'<div class="hudChartEmpty">NO COURSE APPLICATIONS RECORDED</div>';
+}
 function renderAll(){renderOverview();renderRows();renderCourses();renderInsights()}
 function parseCSV(text){
  const rows=[];let row=[],cell='',quoted=false;
