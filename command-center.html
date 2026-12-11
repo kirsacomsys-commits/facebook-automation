@@ -44,7 +44,7 @@
 </section>
 <section class="page" id="page-admissions">
 <div class="heading"><div><div class="eyebrow">Student lifecycle / 02</div><h1>Admissions & students</h1><p class="sub">Create, review, search and update applicant records.</p></div><button class="btn primary" id="addAdmission">＋ Add applicant</button></div>
-<div class="panel tablePanel" style="margin-top:0"><div class="panelHead"><h2>Applicant directory</h2><div class="tools"><input class="control search" id="search" placeholder="Search name, email or phone…"><select class="control" id="filter"><option value="all">All statuses</option><option>Pending</option><option>Review</option><option>Accepted</option><option>Rejected</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Applicant</th><th>Course</th><th>Email / phone</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="allRows"></tbody></table></div><div class="footnote" id="recordCount"></div></div>
+<div class="panel tablePanel" style="margin-top:0"><div class="panelHead"><h2>Applicant directory</h2><div class="tools"><button class="btn" id="importCsv">↑ Import CSV</button><input class="control search" id="search" placeholder="Search name, email or phone…"><select class="control" id="filter"><option value="all">All statuses</option><option>Pending</option><option>Review</option><option>Accepted</option><option>Rejected</option></select></div></div><div class="tableWrap"><table><thead><tr><th>Applicant</th><th>Course</th><th>Email / phone</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="allRows"></tbody></table></div><div class="footnote" id="recordCount"></div></div>
 </section>
 <section class="page" id="page-courses">
 <div class="heading"><div><div class="eyebrow">Learning operations / 03</div><h1>Course catalogue</h1><p class="sub">Manage the visible programme catalogue for this prototype.</p></div><button class="btn primary" id="newCourse">＋ Add course</button></div>
@@ -73,6 +73,7 @@
 <label class="field">City<input id="city" maxlength="80" placeholder="City"></label>
 </div><div class="actions" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Save applicant</button></div></form></div>
 <div class="modal" id="courseModal"><form class="dialog" id="courseForm"><div class="dialogHead"><h2>Add course</h2><button type="button" class="close" data-close>×</button></div><div class="formGrid"><label class="field full">Course title<input id="courseName" required maxlength="100"></label><label class="field">Duration<input id="courseDuration" required maxlength="50" placeholder="6 months"></label><label class="field">Delivery<select id="courseMode"><option>Online</option><option>On-site</option><option>Hybrid</option></select></label><label class="field full">Short description<input id="courseDesc" maxlength="180" placeholder="What students will learn"></label></div><div class="actions" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save course</button></div></form></div>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 <script>
 const STORE='aipect-command-center-v1';
 const seed=[
@@ -110,6 +111,42 @@ $('newCourse').onclick=()=>$('courseModal').classList.add('open');
 $('courseForm').onsubmit=e=>{e.preventDefault();courses.push({title:$('courseName').value.trim(),duration:$('courseDuration').value.trim(),mode:$('courseMode').value,desc:$('courseDesc').value.trim()});saveCourses();$('courseModal').classList.remove('open');e.target.reset();renderAll()};
 function renderInsights(){const accepted=data.filter(x=>x.status==='Accepted').length;$('conversion').textContent=data.length?Math.round(accepted/data.length*100)+'%':'0%';const counts={};data.forEach(x=>counts[x.course]=(counts[x.course]||0)+1);$('topCourse').textContent=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'—';$('localCount').textContent=data.length}
 function renderAll(){renderOverview();renderRows();renderCourses();renderInsights()}
+function parseCSV(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
+  if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}
+  else if(ch==='"'){quoted=!quoted}
+  else if(ch===','&&!quoted){row.push(cell);cell=''}
+  else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}
+  else cell+=ch;
+ }
+ if(cell.length||row.length){row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row)}
+ return rows;
+}
+$('importCsv').onclick=()=>$('csvFile').click();
+$('csvFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const text=await file.text(),rows=parseCSV(text);
+  if(rows.length<2)throw new Error('The CSV file has no applicant rows.');
+  const headers=rows.shift().map(x=>x.trim().toLowerCase().replace(/^\\ufeff/,''));
+  const required=['name','email','phone','course','status'];
+  if(required.some(k=>!headers.includes(k)))throw new Error('Required columns: name, email, phone, course and status.');
+  const validStatus=['Pending','Review','Accepted','Rejected'];
+  const existing=new Set(data.map(x=>(x.email||'').toLowerCase()));
+  let added=0,skipped=0;
+  rows.forEach(values=>{
+   const obj={};headers.forEach((h,i)=>obj[h]=(values[i]||'').trim());
+   const name=obj.name||'',email=(obj.email||'').toLowerCase(),phone=obj.phone||'',course=obj.course||'',status=validStatus.find(s=>s.toLowerCase()===String(obj.status||'').toLowerCase());
+   if(!name||!email||!phone||!course||!status||existing.has(email)){skipped++;return}
+   const id=obj.id&&!data.some(x=>x.id===obj.id)?obj.id:'AIP-'+Date.now().toString().slice(-7)+'-'+(added+1);
+   data.push({id,name,email,phone,course,status,city:obj.city||'',created:obj.created||new Date().toISOString().slice(0,10)});
+   existing.add(email);added++;
+  });
+  save();renderAll();alert('CSV import complete. Added: '+added+'. Skipped: '+skipped+'.');
+ }catch(err){alert('Could not import CSV: '+err.message)}
+ e.target.value='';
+});
 function csv(){const cols=['id','name','email','phone','city','course','status','created'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[cols.join(','),...data.map(x=>cols.map(k=>q(x[k])).join(','))].join('\r\n');const blob=new Blob(['\ufeff'+out],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aipect-applicants.csv';a.click();URL.revokeObjectURL(url)}
 ['exportQuick','exportTop','exportInsights','exportBottom'].forEach(id=>$(id).onclick=csv);
 $('resetDemo').onclick=()=>{if(confirm('Replace all local records and courses with the original sample data?')){data=seed.map(x=>({...x}));courses=defaultCourses.map(x=>({...x}));save();saveCourses();renderAll()}};
