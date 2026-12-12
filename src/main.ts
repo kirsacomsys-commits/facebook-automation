@@ -212,11 +212,13 @@ function renderLogin(message = ''): void {
 }
 
 function boot(): void {
-  if (!firebaseConfigured || !auth || !db) {
+  const firebaseAuth = auth;
+  const firestore = db;
+  if (!firebaseConfigured || !firebaseAuth || !firestore) {
     renderLogin(firebaseStatus());
     return;
   }
-  unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+  unsubscribeAuth = onAuthStateChanged(firebaseAuth, async (user) => {
     if (!user) {
       renderLogin();
       return;
@@ -226,7 +228,7 @@ function boot(): void {
     const orgId = token.claims.orgId;
     const accountStatus = token.claims.accountStatus;
     if (typeof role !== 'string' || typeof orgId !== 'string' || accountStatus !== 'active') {
-      await signOut(auth);
+      await signOut(firebaseAuth);
       renderLogin('This account does not have an active institutional role. Contact your system administrator.');
       return;
     }
