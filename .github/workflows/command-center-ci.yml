@@ -1,0 +1,43 @@
+name: Command Center Build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'command-center-app.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+      - 'firebase.json'
+      - 'firestore.rules'
+      - '.github/workflows/command-center-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'command-center-app.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+      - 'firebase.json'
+      - 'firestore.rules'
+      - '.github/workflows/command-center-ci.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check and build
+        run: npm run build
