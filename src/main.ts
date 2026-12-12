@@ -138,21 +138,22 @@ async function loadStructureRecords(): Promise<void> {
   const isCampus = activeSection === 'campuses';
   const content = document.querySelector<HTMLElement>('#structureContent');
   if (!content || !db || !currentOrgId) return;
+  const firestore = db;
   content.innerHTML = '<div class="structure-loading"><span class="pulse"></span> LOADING AUTHORIZED RECORDS…</div>';
   try {
     if (isCampus) {
       let rows: CampusRecord[] = [];
       if (['platform_owner', 'org_admin'].includes(currentRole)) {
-        const snap = await getDocs(collection(db, 'organizations', currentOrgId, 'campuses'));
+        const snap = await getDocs(collection(firestore, 'organizations', currentOrgId, 'campuses'));
         rows = snap.docs.flatMap((entry) => isCampusRecord(entry.data(), entry.id, currentOrgId) ? [{ ...entry.data(), id: entry.id } as CampusRecord] : []);
       } else {
-        const snaps = await Promise.all(currentCampusIds.slice(0, 100).map((id) => getDoc(doc(db, 'organizations', currentOrgId, 'campuses', id))));
+        const snaps = await Promise.all(currentCampusIds.slice(0, 100).map((id) => getDoc(doc(firestore, 'organizations', currentOrgId, 'campuses', id))));
         rows = snaps.flatMap((entry) => entry.exists() && isCampusRecord(entry.data(), entry.id, currentOrgId) ? [{ ...entry.data(), id: entry.id } as CampusRecord] : []);
       }
       if (requestId !== structureRequest) return;
       campusRecords = rows.sort((a,b) => a.name.localeCompare(b.name));
     } else {
-      const snap = await getDocs(collection(db, 'organizations', currentOrgId, 'partners'));
+      const snap = await getDocs(collection(firestore, 'organizations', currentOrgId, 'partners'));
       if (requestId !== structureRequest) return;
       partnerRecords = snap.docs.flatMap((entry) => isPartnerRecord(entry.data(), entry.id, currentOrgId) ? [{ ...entry.data(), id: entry.id } as PartnerRecord] : []).sort((a,b) => a.name.localeCompare(b.name));
     }
