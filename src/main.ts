@@ -192,14 +192,62 @@ function renderStructureRows(): void {
   const body = rows.map((entry) => {
     if (isCampus) {
       const row = entry as CampusRecord;
-      return '<tr><td><b>' + htmlSafe(row.name) + '</b><small>' + htmlSafe(row.code) + '</small></td><td>' + (row.domains.map((x) => '<span class="type-tag">' + htmlSafe(x) + '</span>').join(' ') || '—') + '</td><td>' + (row.tracks.length ? row.tracks.map((x) => htmlSafe(x.name)).join(', ') : '—') + '</td><td>' + htmlSafe([row.city,row.country].filter(Boolean).join(', ') || '—') + '</td><td><span class="record-status ' + htmlSafe(row.status) + '">' + htmlSafe(row.status) + '</span></td></tr>';
+      return '<tr data-record-id="' + htmlSafe(row.id) + '"><td><b>' + htmlSafe(row.name) + '</b><small>' + htmlSafe(row.code) + '</small></td><td>' + (row.domains.map((x) => '<span class="type-tag">' + htmlSafe(x) + '</span>').join(' ') || '—') + '</td><td>' + (row.tracks.length ? row.tracks.map((x) => htmlSafe(x.name)).join(', ') : '—') + '</td><td>' + htmlSafe([row.city,row.country].filter(Boolean).join(', ') || '—') + '</td><td><span class="record-status ' + htmlSafe(row.status) + '">' + htmlSafe(row.status) + '</span></td></tr>';
     }
     const row = entry as PartnerRecord;
-    return '<tr><td><b>' + htmlSafe(row.name) + '</b><small>' + htmlSafe(row.code) + '</small></td><td><span class="type-tag">' + htmlSafe(row.category) + '</span></td><td>' + (row.linkedCampusIds.length ? row.linkedCampusIds.length + ' linked' : '—') + '</td><td>' + htmlSafe(row.agreementStatus ?? 'not set') + '</td><td><span class="record-status ' + htmlSafe(row.status) + '">' + htmlSafe(row.status) + '</span></td></tr>';
+    return '<tr data-record-id="' + htmlSafe(row.id) + '"><td><b>' + htmlSafe(row.name) + '</b><small>' + htmlSafe(row.code) + '</small></td><td><span class="type-tag">' + htmlSafe(row.category) + '</span></td><td>' + (row.linkedCampusIds.length ? row.linkedCampusIds.length + ' linked' : '—') + '</td><td>' + htmlSafe(row.agreementStatus ?? 'not set') + '</td><td><span class="record-status ' + htmlSafe(row.status) + '">' + htmlSafe(row.status) + '</span></td></tr>';
   }).join('');
   const headings = isCampus ? '<th>Campus</th><th>Domains</th><th>Tracks</th><th>Location</th><th>Status</th>' : '<th>Partner</th><th>Category</th><th>Linked campuses</th><th>Agreement</th><th>Status</th>';
   content.innerHTML = '<div class="structure-table-wrap"><table class="structure-table"><thead><tr>' + headings + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  content.querySelectorAll<HTMLTableRowElement>('tr[data-record-id]').forEach((row) => {
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-label', 'Open record details');
+    row.addEventListener('click', () => openStructureDetail(row.dataset.recordId ?? '', isCampus));
+    row.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openStructureDetail(row.dataset.recordId ?? '', isCampus);
+      }
+    });
+  });
 }
+
+function openStructureDetail(id: string, isCampus: boolean): void {
+  if (!id) return;
+  const record = isCampus ? campusRecords.find((item) => item.id === id) : partnerRecords.find((item) => item.id === id);
+  if (!record) return;
+  const details: Array<[string, string]> = isCampus ? [
+    ['Campus name', record.name], ['Campus code', record.code], ['Status', record.status],
+    ['Domains', (record as CampusRecord).domains.join(', ') || '—'],
+    ['Tracks', (record as CampusRecord).tracks.map((track) => track.name + ' (' + track.status + ')').join(', ') || '—'],
+    ['Primary domain', (record as CampusRecord).primaryDomain ?? '—'],
+    ['Timezone', (record as CampusRecord).timezone], ['City', (record as CampusRecord).city ?? '—'],
+    ['Country', (record as CampusRecord).country ?? '—'], ['Organization', currentOrgId]
+  ] : [
+    ['Partner name', record.name], ['Partner code', record.code], ['Category', (record as PartnerRecord).category],
+    ['Status', record.status], ['Agreement', (record as PartnerRecord).agreementStatus ?? '—'],
+    ['Contact person', (record as PartnerRecord).contactName ?? '—'],
+    ['Contact email', (record as PartnerRecord).contactEmail ?? '—'],
+    ['Website', (record as PartnerRecord).website ?? '—'],
+    ['Linked campus IDs', (record as PartnerRecord).linkedCampusIds.join(', ') || '—'],
+    ['City', (record as PartnerRecord).city ?? '—'], ['Country', (record as PartnerRecord).country ?? '—']
+  ];
+  const existing = document.querySelector<HTMLElement>('#structureDetail');
+  existing?.remove();
+  const panel = document.createElement('section');
+  panel.id = 'structureDetail';
+  panel.className = 'structure-detail panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-labelledby', 'structureDetailTitle');
+  panel.innerHTML = '<div class="detail-heading"><div><span class="panel-kicker">RECORD INSPECTION / READ ONLY</span><h2 id="structureDetailTitle">' + htmlSafe(record.name) + '</h2></div><button type="button" class="refresh-button" id="closeStructureDetail" aria-label="Close details">CLOSE ×</button></div>' +
+    '<div class="detail-grid">' + details.map(([label, value]) => '<div class="detail-field"><small>' + htmlSafe(label) + '</small><b>' + htmlSafe(value) + '</b></div>').join('') + '</div>' +
+    '<div class="detail-footnote">SOURCE: FIRESTORE · ORGANIZATION-SCOPED · NO WRITE PERMISSION</div>';
+  document.querySelector('#workspace')?.append(panel);
+  panel.querySelector<HTMLButtonElement>('#closeStructureDetail')?.addEventListener('click', () => panel.remove());
+}
+
 
 function bindShell(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-section]').forEach((button) => {
