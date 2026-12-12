@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function activeOrgMember(orgId) {
+      return signedIn()
+        && request.auth.token.orgId == orgId
+        && request.auth.token.accountStatus == 'active';
+    }
+    function roleIn(roles) {
+      return signedIn()
+        && request.auth.token.role is string
+        && request.auth.token.role in roles;
+    }
+    function orgAdmin() { return roleIn(['platform_owner', 'org_admin']); }
+
+    match /organizations/{orgId} {
+      allow get: if activeOrgMember(orgId);
+      allow list, create, update, delete: if false;
+
+      match /campuses/{id} {
+        allow read: if activeOrgMember(orgId)
+          && (orgAdmin() || id in request.auth.token.campusIds);
+        allow write: if false;
+      }
+      match /partners/{id} {
+        allow read: if activeOrgMember(orgId) && roleIn([
+          'platform_owner', 'org_admin', 'partner_manager', 'procurement_manager'
+        ]);
+        allow write: if false;
+      }
+      match /departments/{id} {
+        allow read: if activeOrgMember(orgId);
+        allow write: if false;
+      }
+      match /admissions/{id} {
+        allow read: if activeOrgMember(orgId) && roleIn([
+          'platform_owner', 'org_admin', 'admissions_manager', 'admissions_officer'
+        ]);
+        allow create, update, delete: if false;
+      }
+      match /students/{id} {
+        allow read: if activeOrgMember(orgId) && roleIn([
+          'platform_owner', 'org_admin', 'registrar', 'student_manager'
+        ]);
+        allow write: if false;
+      }
+      match /staff/{id} {
+        allow read: if activeOrgMember(orgId) && roleIn([
+          'platform_owner', 'org_admin', 'hr_manager'
+        ]);
+        allow write: if false;
+      }
+      match /attendance/{id} {
+        allow read: if activeOrgMember(orgId) && roleIn([
+          'platform_owner', 'org_admin', 'attendance_manager', 'hr_manager'
+        ]);
+        allow write: if false;
+      }
+      match /finance/{id} {
+        allow read: if activeOrgMember(orgId) && roleIn([
+          'platform_owner', 'org_admin', 'finance_manager', 'accounts_officer'
+        ]);
+        allow write: if false;
+      }
+      match /auditLogs/{id} {
+        allow read: if activeOrgMember(orgId) && orgAdmin();
+        allow write: if false;
+      }
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
