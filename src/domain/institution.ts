@@ -105,5 +105,6 @@ export function isPartnerRecord(value: unknown, id: string, orgId: string): valu
     && allowedStatuses.has(row.status as RecordStatus)
     && allowedPartnerCategories.has(row.category as PartnerCategory)
     && Array.isArray(row.linkedCampusIds)
-    && row.linkedCampusIds.every((campusId) => typeof campusId === 'string');
+    && row.linkedCampusIds.every((campusId) => typeof campusId === 'string')
+    && id.length > 0;
 }
