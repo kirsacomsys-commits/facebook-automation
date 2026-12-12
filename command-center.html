@@ -2328,6 +2328,17 @@ function renderAll(){renderOverview();renderRows();renderCourses();renderInsight
 async function renderAlerts(){
  const list=$('alertList'),count=$('alertCount');if(!list||!count)return;
  const today=new Date().toISOString().slice(0,10),alerts=[];
+ const taskToday=new Date();taskToday.setHours(0,0,0,0);
+ const taskKey=taskToday.toISOString().slice(0,10),soonDate=new Date(taskToday);soonDate.setDate(soonDate.getDate()+2);const soonKey=soonDate.toISOString().slice(0,10);
+ dhReadTasks().forEach(t=>{
+  const open=t.status!=='Completed',late=open&&t.due&&t.due<taskKey,soon=open&&t.due&&t.due>=taskKey&&t.due<=soonKey;
+  const add=(kind,priority,staff,role,detail)=>alerts.push({kind,priority,name:t.title||'Untitled task',detail,taskId:t.id,staffId:staff,taskRole:role});
+  if(t.status==='Awaiting Review'&&t.reviewer)add('TASK · AWAITING REVIEW','REVIEW',t.reviewer,'review','Owner: '+(t.ownerName||'Staff')+' · Due '+(t.due||'—'));
+  if(t.status==='In Progress'&&Array.isArray(t.history)&&t.history.some(h=>h.event==='Returned for revision'))add('TASK · REVISION REQUIRED','ACTION',t.owner,'owner','Reviewer feedback: '+(t.history.slice().reverse().find(h=>h.event==='Returned for revision')?.comment||'Review the task')+' · Due '+(t.due||'—'));
+  if(late)add('TASK · OVERDUE','OVERDUE',t.owner,'owner','Deadline '+t.due+' · '+(t.department||'Department'));
+  else if(soon)add('TASK · DUE WITHIN 48H','DUE SOON',t.owner,'owner','Deadline '+t.due+' · '+(t.department||'Department'));
+  if(t.status==='Completed'&&t.owner&&Array.isArray(t.history)&&t.history.some(h=>h.event==='Approved'))add('TASK · APPROVED','COMPLETE',t.owner,'owner','Approved by '+(t.reviewedBy||'Reviewer'));
+ });
  data.forEach(x=>{
   if(['Pending','Review'].includes(x.status))alerts.push({kind:'ADMISSION · '+x.status.toUpperCase(),priority:'REVIEW',name:x.name,detail:(x.course||'Course not specified')+' · '+(x.id||'No ID'),id:x.id});
   if(x.followUp?.status==='Pending'&&x.followUp.date){
@@ -2353,8 +2364,9 @@ async function renderAlerts(){
  }catch(e){paintAlerts()}
  function paintAlerts(){
   count.textContent=String(alerts.length);count.hidden=alerts.length===0;
-  list.innerHTML=alerts.length?alerts.map(a=>'<button type="button" class="alertItem" data-alert-applicant="'+esc(a.id)+'"><span class="alertItemTop"><span class="alertType">'+esc(a.kind)+'</span><span class="alertPriority">'+esc(a.priority)+'</span></span><strong>'+esc(a.name)+'</strong><small>'+esc(a.detail)+'</small></button>').join(''):'<div class="alertEmpty">✓ NO ACTIONABLE ALERTS</div>';
+  list.innerHTML=alerts.length?alerts.map(a=>'<button type="button" class="alertItem" '+(a.taskId?'data-alert-task="'+esc(a.taskId)+'" data-alert-staff="'+esc(a.staffId||'')+'" data-alert-role="'+esc(a.taskRole||'owner')+'"':'data-alert-applicant="'+esc(a.id)+'"')+'><span class="alertItemTop"><span class="alertType">'+esc(a.kind)+'</span><span class="alertPriority">'+esc(a.priority)+'</span></span><strong>'+esc(a.name)+'</strong><small>'+esc(a.detail)+'</small></button>').join(''):'<div class="alertEmpty">✓ NO ACTIONABLE ALERTS</div>';
   list.querySelectorAll('[data-alert-applicant]').forEach(b=>b.onclick=()=>{const id=b.dataset.alertApplicant;$('alertPanel').hidden=true;$('alertBell').setAttribute('aria-expanded','false');nav('admissions');openProfile(id)});
+  list.querySelectorAll('[data-alert-task]').forEach(b=>b.onclick=()=>{const staff=b.dataset.alertStaff,role=b.dataset.alertRole;$('alertPanel').hidden=true;$('alertBell').setAttribute('aria-expanded','false');if(role==='review'){nav('review-tasks');const select=$('reviewTasksStaff');if(select){select.value=staff;reviewTasksRender()}}else{nav('my-tasks');const select=$('myTasksStaff');if(select){select.value=staff;myTasksRender()}}});
  }
 }
 const alertBell=$('alertBell'),alertPanel=$('alertPanel');
@@ -2414,7 +2426,7 @@ updateHUD();setInterval(updateHUD,1000);
 
 const DH_TASK_KEY='aipect-department-responsibility-tasks-v1';
 function dhReadTasks(){try{const v=JSON.parse(localStorage.getItem(DH_TASK_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
-function dhWriteTasks(rows){localStorage.setItem(DH_TASK_KEY,JSON.stringify(rows))}
+function dhWriteTasks(rows){localStorage.setItem(DH_TASK_KEY,JSON.stringify(rows));if(typeof renderAlerts==='function')renderAlerts()}
 function dhRender(){
  const sel=$('dhDepartment');if(!sel)return;const current=sel.value||ioDepartmentMap[0]?.code||'GOV';
  sel.innerHTML=ioDepartmentMap.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.code+' · '+d.title)+'</option>').join('');
