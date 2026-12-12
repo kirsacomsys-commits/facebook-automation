@@ -1,6 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth, db, firebaseConfigured, firebaseStatus } from './firebase';
 
 type SectionId = 'overview' | 'admissions' | 'campuses' | 'partners' | 'departments' | 'students' | 'staff' | 'attendance' | 'finance' | 'analytics' | 'security';
@@ -22,7 +22,6 @@ const navItems: NavItem[] = [
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let activeSection: SectionId = 'overview';
-let currentUser: User | null = null;
 let unsubscribeAuth: (() => void) | null = null;
 let scene: THREE.Scene | null = null;
 let renderer: THREE.WebGLRenderer | null = null;
@@ -152,12 +151,10 @@ function startScene(): void {
     const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x55e7ed, transparent: true, opacity: .32, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.8, .006, 8, 120), ringMaterial);
     ring.rotation.x = 1.1; group.add(ring);
-    const points: THREE.Vector3[] = [];
     for (let i = 0; i < 11; i++) {
       const a = (i / 11) * Math.PI * 2;
       const y = Math.sin(a * 2) * .72;
       const point = new THREE.Vector3(Math.cos(a) * 2.25, y, Math.sin(a) * .8);
-      points.push(point);
       const node = new THREE.Mesh(new THREE.SphereGeometry(i % 3 === 0 ? .075 : .045, 12, 12), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0x55e7ed : 0x7198ff }));
       node.position.copy(point); group.add(node);
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), point]), new THREE.LineBasicMaterial({ color: 0x55e7ed, transparent: true, opacity: .26 }));
@@ -220,7 +217,6 @@ function boot(): void {
     return;
   }
   unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
     if (!user) {
       renderLogin();
       return;
