@@ -1,7 +1,9 @@
 import './style.css';
 import * as THREE from 'three';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { auth, db, firebaseConfigured, firebaseStatus } from './firebase';
+import { isCampusRecord, isPartnerRecord, type CampusRecord, type PartnerRecord } from './domain/institution';
 
 type SectionId = 'overview' | 'admissions' | 'campuses' | 'partners' | 'departments' | 'students' | 'staff' | 'attendance' | 'finance' | 'analytics' | 'security';
 type NavItem = { id: SectionId; label: string; icon: string; group: string; description: string };
@@ -26,6 +28,12 @@ let unsubscribeAuth: (() => void) | null = null;
 let scene: THREE.Scene | null = null;
 let renderer: THREE.WebGLRenderer | null = null;
 let animationFrame = 0;
+let currentOrgId = '';
+let currentRole = '';
+let currentCampusIds: string[] = [];
+let campusRecords: CampusRecord[] = [];
+let partnerRecords: PartnerRecord[] = [];
+let structureRequest = 0;
 
 function icon(name: string): string {
   const paths: Record<string, string> = {
@@ -95,12 +103,101 @@ function renderSection(): void {
       <div class="module-grid">${navItems.filter((entry) => entry.id !== 'overview').map((entry, index) => `<button class="module-card" data-section="${entry.id}"><div class="module-top"><span class="module-icon">${icon(entry.id)}</span><small>0${index + 1} / DOMAIN</small></div><h3>${entry.label}</h3><p>${entry.description}</p><span class="module-open">OPEN WORKSPACE <b>↗</b></span></button>`).join('')}</div>
       <div class="panel security-banner"><div class="shield-icon">${icon('security')}</div><div><b>Security-first data access</b><p>Records remain unavailable until Firebase Authentication, custom claims, App Check and Firestore rules are configured and verified.</p></div><button class="text-action" data-section="security">REVIEW SECURITY →</button></div>
     `;
+  } else if (activeSection === 'campuses' || activeSection === 'partners') {
+    renderStructureWorkspace(item);
+    void loadStructureRecords();
   } else {
     workspace.innerHTML = `
       <div class="page-heading"><div><div class="eyebrow">INSTITUTIONAL SYSTEMS / ${item.group}</div><h1>${item.label}</h1><p>${item.description}</p></div><div class="heading-meta"><span class="live-dot"></span> MODULE READY <small>DATA ACCESS CONTROLLED</small></div></div>
       <section class="panel module-workspace"><div class="module-workspace-icon">${icon(item.id)}</div><span class="panel-kicker">WORKSPACE INITIALIZATION</span><h2>${item.label}</h2><p>This module is included in the migration map. Its existing workflows will be connected to the new typed data layer after the source module audit.</p><div class="workspace-state"><span class="pulse"></span> SECURE FOUNDATION ACTIVE <b>DATA NOT CONNECTED</b></div><button class="back-action" data-section="overview">← RETURN TO INSTITUTION OVERVIEW</button></section>
     `;
   }
+}
+
+
+function htmlSafe(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, function (ch) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string,string>)[ch] || ch;
+  });
+}
+
+function renderStructureWorkspace(item: NavItem): void {
+  const workspace = document.querySelector<HTMLElement>('#workspace');
+  if (!workspace) return;
+  const isCampus = activeSection === 'campuses';
+  workspace.innerHTML = '<div class="page-heading"><div><div class="eyebrow">INSTITUTIONAL STRUCTURE</div><h1>' + item.label + '</h1><p>' + item.description + '</p></div><div class="heading-meta"><span class="live-dot"></span> VERIFIED SESSION <small>READ-ONLY / RULE CONTROLLED</small></div></div>' +
+    '<div class="structure-summary"><article class="panel structure-stat"><span class="panel-kicker">TOTAL RECORDS</span><strong id="structureTotal">—</strong><small>Authorized records only</small></article><article class="panel structure-stat"><span class="panel-kicker">ACTIVE RECORDS</span><strong id="structureActive">—</strong><small>Current status</small></article><article class="panel structure-stat"><span class="panel-kicker">CLASSIFICATIONS</span><strong id="structureTypes">—</strong><small>Distinct categories/domains</small></article></div>' +
+    '<section class="panel structure-panel"><div class="structure-toolbar"><div><span class="panel-kicker">' + (isCampus ? 'CAMPUS REGISTER' : 'PARTNER REGISTER') + '</span><h2>' + (isCampus ? 'Campus Directory' : 'Partner Directory') + '</h2></div><div class="structure-tools"><input id="structureSearch" type="search" maxlength="100" placeholder="Search records…" aria-label="Search records"><button class="refresh-button" id="structureRefresh" type="button">↻ REFRESH</button></div></div><div class="structure-filterline"><span id="structureResultCount">Loading authorized records…</span><span>LIVE FIRESTORE READ / NO SAMPLE DATA</span></div><div id="structureContent" class="structure-content"><div class="structure-loading"><span class="pulse"></span> REQUESTING AUTHORIZED RECORDS…</div></div></section>' +
+    '<div class="structure-note"><b>ACCESS BOUNDARY</b><span>Records are scoped by verified organization, role and campus claims. Create, edit and delete remain disabled until rules and audit workflows are tested.</span></div>';
+  document.querySelector<HTMLInputElement>('#structureSearch')?.addEventListener('input', renderStructureRows);
+  document.querySelector<HTMLButtonElement>('#structureRefresh')?.addEventListener('click', function () { void loadStructureRecords(); });
+}
+
+async function loadStructureRecords(): Promise<void> {
+  const requestId = ++structureRequest;
+  const isCampus = activeSection === 'campuses';
+  const content = document.querySelector<HTMLElement>('#structureContent');
+  if (!content || !db || !currentOrgId) return;
+  content.innerHTML = '<div class="structure-loading"><span class="pulse"></span> LOADING AUTHORIZED RECORDS…</div>';
+  try {
+    if (isCampus) {
+      let rows: CampusRecord[] = [];
+      if (['platform_owner', 'org_admin'].includes(currentRole)) {
+        const snap = await getDocs(collection(db, 'organizations', currentOrgId, 'campuses'));
+        rows = snap.docs.flatMap((entry) => isCampusRecord(entry.data(), entry.id, currentOrgId) ? [{ ...entry.data(), id: entry.id } as CampusRecord] : []);
+      } else {
+        const snaps = await Promise.all(currentCampusIds.slice(0, 100).map((id) => getDoc(doc(db, 'organizations', currentOrgId, 'campuses', id))));
+        rows = snaps.flatMap((entry) => entry.exists() && isCampusRecord(entry.data(), entry.id, currentOrgId) ? [{ ...entry.data(), id: entry.id } as CampusRecord] : []);
+      }
+      if (requestId !== structureRequest) return;
+      campusRecords = rows.sort((a,b) => a.name.localeCompare(b.name));
+    } else {
+      const snap = await getDocs(collection(db, 'organizations', currentOrgId, 'partners'));
+      if (requestId !== structureRequest) return;
+      partnerRecords = snap.docs.flatMap((entry) => isPartnerRecord(entry.data(), entry.id, currentOrgId) ? [{ ...entry.data(), id: entry.id } as PartnerRecord] : []).sort((a,b) => a.name.localeCompare(b.name));
+    }
+    renderStructureRows();
+  } catch (error) {
+    if (requestId !== structureRequest) return;
+    console.error('Institution structure read failed', error);
+    const msg = error instanceof Error && error.message.toLowerCase().includes('permission') ? 'Your verified role does not currently have permission to view these records.' : 'The secure data request failed. Check the connection and Firestore Security Rules.';
+    content.innerHTML = '<div class="structure-empty"><b>AUTHORIZED DATA UNAVAILABLE</b><p>' + htmlSafe(msg) + '</p><small>No fallback or demo records have been displayed.</small></div>';
+    const count = document.querySelector<HTMLElement>('#structureResultCount');
+    if (count) count.textContent = 'Access check failed';
+  }
+}
+
+function renderStructureRows(): void {
+  const isCampus = activeSection === 'campuses';
+  const search = (document.querySelector<HTMLInputElement>('#structureSearch')?.value ?? '').trim().toLowerCase();
+  const content = document.querySelector<HTMLElement>('#structureContent');
+  if (!content) return;
+  const all: Array<CampusRecord | PartnerRecord> = isCampus ? campusRecords : partnerRecords;
+  const rows = all.filter((row) => {
+    const values = isCampus
+      ? [row.name, row.code, (row as CampusRecord).city, (row as CampusRecord).country, ...(row as CampusRecord).domains, ...(row as CampusRecord).tracks.map((track) => track.name)]
+      : [row.name, row.code, (row as PartnerRecord).city, (row as PartnerRecord).country, (row as PartnerRecord).category, (row as PartnerRecord).contactName];
+    return values.some((value) => String(value ?? '').toLowerCase().includes(search));
+  });
+  const set = (selector: string, value: number | string) => { const node = document.querySelector<HTMLElement>(selector); if (node) node.textContent = String(value); };
+  set('#structureTotal', all.length);
+  set('#structureActive', all.filter((row) => row.status === 'active').length);
+  set('#structureTypes', isCampus ? new Set(campusRecords.flatMap((row) => row.domains)).size : new Set(partnerRecords.map((row) => row.category)).size);
+  set('#structureResultCount', rows.length + ' of ' + all.length + ' authorized records');
+  if (!rows.length) {
+    content.innerHTML = '<div class="structure-empty"><b>' + (all.length ? 'NO MATCHING RECORDS' : 'NO AUTHORIZED RECORDS FOUND') + '</b><p>' + (all.length ? 'Try another search term.' : 'No records are visible in this account scope yet. No sample records are generated.') + '</p></div>';
+    return;
+  }
+  const body = rows.map((entry) => {
+    if (isCampus) {
+      const row = entry as CampusRecord;
+      return '<tr><td><b>' + htmlSafe(row.name) + '</b><small>' + htmlSafe(row.code) + '</small></td><td>' + (row.domains.map((x) => '<span class="type-tag">' + htmlSafe(x) + '</span>').join(' ') || '—') + '</td><td>' + (row.tracks.length ? row.tracks.map((x) => htmlSafe(x.name)).join(', ') : '—') + '</td><td>' + htmlSafe([row.city,row.country].filter(Boolean).join(', ') || '—') + '</td><td><span class="record-status ' + htmlSafe(row.status) + '">' + htmlSafe(row.status) + '</span></td></tr>';
+    }
+    const row = entry as PartnerRecord;
+    return '<tr><td><b>' + htmlSafe(row.name) + '</b><small>' + htmlSafe(row.code) + '</small></td><td><span class="type-tag">' + htmlSafe(row.category) + '</span></td><td>' + (row.linkedCampusIds.length ? row.linkedCampusIds.length + ' linked' : '—') + '</td><td>' + htmlSafe(row.agreementStatus ?? 'not set') + '</td><td><span class="record-status ' + htmlSafe(row.status) + '">' + htmlSafe(row.status) + '</span></td></tr>';
+  }).join('');
+  const headings = isCampus ? '<th>Campus</th><th>Domains</th><th>Tracks</th><th>Location</th><th>Status</th>' : '<th>Partner</th><th>Category</th><th>Linked campuses</th><th>Agreement</th><th>Status</th>';
+  content.innerHTML = '<div class="structure-table-wrap"><table class="structure-table"><thead><tr>' + headings + '</tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 
 function bindShell(): void {
@@ -232,6 +329,9 @@ function boot(): void {
       renderLogin('This account does not have an active institutional role. Contact your system administrator.');
       return;
     }
+    currentOrgId = orgId;
+    currentRole = role;
+    currentCampusIds = Array.isArray(token.claims.campusIds) ? token.claims.campusIds.filter((value): value is string => typeof value === 'string').slice(0, 100) : [];
     renderShell();
     const name = user.email ?? 'Authorized user';
     const label = document.querySelector<HTMLElement>('#userLabel');
